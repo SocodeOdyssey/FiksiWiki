@@ -98,9 +98,9 @@ export default function HomePage() {
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-[#EAE8E3]/60">
               <span>{t.by} <strong className="text-[#EAE8E3]">XoxaMetraclov</strong></span>
               <span>•</span>
-              <a href="https://tiktok.com@abxarnebula_" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">TikTok ↗</a>
+              <a href="https://tiktok.com/@abxarnebula_" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">TikTok ↗</a>
               <span>•</span>
-              <a href="https://youtube.com@TheFlyingMachiner" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">YouTube ↗</a>
+              <a href="https://youtube.com/@TheFlyingMachiner" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">YouTube ↗</a>
             </div>
           </header>
 
