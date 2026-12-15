@@ -78,7 +78,7 @@ export default function HomePage() {
     : t.nav;
 
   return (
-    <main className="min-h-screen bg-[#0A0A0A] text-[#EAE8E3] flex flex-col justify-between px-5 py-10">
+    <main style={{ colorScheme: "dark" }} className="min-h-screen bg-[#0A0A0A] text-[#EAE8E3] flex flex-col justify-between px-5 py-10">
       {toast && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#141414] border border-[#262626] text-xs font-mono px-3.5 py-1.5">
           {toast}
@@ -90,17 +90,17 @@ export default function HomePage() {
           <header className="text-center pb-6 border-b border-[#262626]">
             <p className="font-mono text-[10px] tracking-[0.2em] text-[#EAE8E3]/45 mb-3">{t.kicker}</p>
             <button type="button" onClick={onLogoTap} className="inline-flex items-center justify-center select-none active:scale-95 transition-transform">
-              <span className="text-[#DC2626] text-6xl font-black leading-none tracking-tighter">F</span>
+              <span style={{ color: "#DC2626" }} className="text-6xl font-black leading-none tracking-tighter">F</span>
               <span className="text-white text-xl font-black italic -mx-1 z-10" style={{ textShadow: "0 0 3px #000, 1px 1px 0 #000, -1px -1px 0 #000" }}>vs</span>
-              <span className="text-[#2563EB] text-6xl font-black leading-none tracking-tighter">W</span>
+              <span style={{ color: "#2563EB" }} className="text-6xl font-black leading-none tracking-tighter">W</span>
             </button>
             <p className="mt-4 text-xs sm:text-sm text-[#EAE8E3]/80 leading-relaxed max-w-md mx-auto">{t.desc}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-[#EAE8E3]/60">
               <span>{t.by} <strong className="text-[#EAE8E3]">XoxaMetraclov</strong></span>
               <span>•</span>
-              <a href="https://tiktok.com_" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">TikTok ↗</a>
+              <a href="https://tiktok.com@abxarnebula_" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">TikTok ↗</a>
               <span>•</span>
-              <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">YouTube ↗</a>
+              <a href="https://youtube.com@TheFlyingMachiner" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">YouTube ↗</a>
             </div>
           </header>
 
