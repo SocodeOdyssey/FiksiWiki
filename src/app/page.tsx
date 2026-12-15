@@ -90,14 +90,7 @@ export default function HomePage() {
           <header className="text-center pb-6 border-b border-[#262626]">
             <p className="font-mono text-[10px] tracking-[0.2em] text-[#EAE8E3]/45 mb-3">{t.kicker}</p>
             <button type="button" onClick={onLogoTap} className="inline-flex items-center justify-center select-none active:scale-95 transition-transform">
-              <svg width="160" height="74" viewBox="0 0 160 74" fill="none" aria-label="FvsW FiksiWiki">
-  <g transform="skewX(-12) translate(14, 0)">
-    <path d="M12 6H46V15H23V24H42V33H23V48H12V6Z" fill="#DC2626" />
-    <path d="M68 6H79L86 33L93 6H103L110 33L117 6H128L116 48H105L98 22L91 48H80L68 6Z" fill="#2563EB" />
-    <text x="57" y="34" textAnchor="middle" fill="#FFFFFF" stroke="#000000" strokeWidth="3.5" paintOrder="stroke" fontFamily="system-ui, sans-serif" fontWeight="900" fontSize="20">vs</text>
-  </g>
-  <text x="80" y="67" textAnchor="middle" fill="#FFFFFF" stroke="#000000" strokeWidth="2.5" paintOrder="stroke" fontFamily="system-ui, sans-serif" fontWeight="900" fontStyle="italic" fontSize="16" letterSpacing="0.5">FiksiWiki</text>
-</svg>
+              <svg viewBox="0 0 260 118" width="260" height="118" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FvsW FiksiWiki Logo" className="select-none overflow-visible"><g transform="skewX(-12) translate(16, 0)"><text x="12" y="76" fill="#DC2626" fontFamily="Impact, Arial Black, sans-serif" fontWeight="900" fontSize="82" letterSpacing="-4">F</text><text x="58" y="64" fill="#FFFFFF" stroke="#000000" strokeWidth="5" paintOrder="stroke fill" fontFamily="Arial Black, Impact, sans-serif" fontWeight="900" fontStyle="italic" fontSize="28" letterSpacing="-1">vs</text><text x="86" y="76" fill="#2563EB" fontFamily="Impact, Arial Black, sans-serif" fontWeight="900" fontSize="82" letterSpacing="-4">W</text><text x="14" y="104" fill="#FFFFFF" fontFamily="Georgia, serif" fontWeight="700" fontStyle="italic" fontSize="22" letterSpacing="1">FiksiWiki</text></g></svg>
             </button>
             <p className="mt-4 text-xs sm:text-sm text-[#EAE8E3]/80 leading-relaxed max-w-md mx-auto">{t.desc}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-[#EAE8E3]/60">
