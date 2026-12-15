@@ -90,9 +90,11 @@ export default function HomePage() {
           <header className="text-center pb-6 border-b border-[#262626]">
             <p className="font-mono text-[10px] tracking-[0.2em] text-[#EAE8E3]/45 mb-3">{t.kicker}</p>
             <button type="button" onClick={onLogoTap} className="inline-flex items-center justify-center select-none active:scale-95 transition-transform">
-              <span style={{ color: "#DC2626" }} className="text-6xl font-black leading-none tracking-tighter">F</span>
-              <span className="text-white text-xl font-black italic -mx-1 z-10" style={{ textShadow: "0 0 3px #000, 1px 1px 0 #000, -1px -1px 0 #000" }}>vs</span>
-              <span style={{ color: "#2563EB" }} className="text-6xl font-black leading-none tracking-tighter">W</span>
+              <svg width="154" height="58" viewBox="0 0 154 58" fill="none" xmlns="http://w3.org" aria-label="FvsW">
+              <text x="14" y="49" fill="#DC2626" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="900" fontSize="58" letterSpacing="-3">F</text>
+              <text x="82" y="49" fill="#2563EB" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="900" fontSize="58" letterSpacing="-3">W</text>
+              <text x="53" y="38" fill="#FFFFFF" stroke="#000000" strokeWidth="3.5" paintOrder="stroke" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="900" fontStyle="italic" fontSize="22">vs</text>
+            </svg>
             </button>
             <p className="mt-4 text-xs sm:text-sm text-[#EAE8E3]/80 leading-relaxed max-w-md mx-auto">{t.desc}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-[#EAE8E3]/60">
