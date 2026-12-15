@@ -90,11 +90,14 @@ export default function HomePage() {
           <header className="text-center pb-6 border-b border-[#262626]">
             <p className="font-mono text-[10px] tracking-[0.2em] text-[#EAE8E3]/45 mb-3">{t.kicker}</p>
             <button type="button" onClick={onLogoTap} className="inline-flex items-center justify-center select-none active:scale-95 transition-transform">
-              <svg width="138" height="52" viewBox="0 0 138 52" fill="none" aria-label="FvsW">
-              <path d="M12 6H48V15H23V24H44V33H23V48H12V6Z" fill="#DC2626" />
-              <path d="M74 6H85L92 33L99 6H109L116 33L123 6H134L122 48H111L104 22L97 48H86L74 6Z" fill="#2563EB" />
-              <text x="61" y="34" textAnchor="middle" fill="#FFFFFF" stroke="#000000" strokeWidth="3.5" paintOrder="stroke" fontFamily="system-ui, sans-serif" fontWeight="900" fontStyle="italic" fontSize="20">vs</text>
-            </svg>
+              <svg width="160" height="74" viewBox="0 0 160 74" fill="none" aria-label="FvsW FiksiWiki">
+  <g transform="skewX(-12) translate(14, 0)">
+    <path d="M12 6H46V15H23V24H42V33H23V48H12V6Z" fill="#DC2626" />
+    <path d="M68 6H79L86 33L93 6H103L110 33L117 6H128L116 48H105L98 22L91 48H80L68 6Z" fill="#2563EB" />
+    <text x="57" y="34" textAnchor="middle" fill="#FFFFFF" stroke="#000000" strokeWidth="3.5" paintOrder="stroke" fontFamily="system-ui, sans-serif" fontWeight="900" fontSize="20">vs</text>
+  </g>
+  <text x="80" y="67" textAnchor="middle" fill="#FFFFFF" stroke="#000000" strokeWidth="2.5" paintOrder="stroke" fontFamily="system-ui, sans-serif" fontWeight="900" fontStyle="italic" fontSize="16" letterSpacing="0.5">FiksiWiki</text>
+</svg>
             </button>
             <p className="mt-4 text-xs sm:text-sm text-[#EAE8E3]/80 leading-relaxed max-w-md mx-auto">{t.desc}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-[#EAE8E3]/60">
