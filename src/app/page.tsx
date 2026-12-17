@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!) : null;
 
 type Lang = "id" | "en";
 
@@ -50,16 +50,16 @@ export default function HomePage() {
   const [profile, setProfile] = useState<{ username: string; account_type: string; coins: number } | null>(null);
 
   useEffect(() => {
-    supabase.auth.getUser().then(async ({ data }) => {
+    supabase?.auth.getUser().then(async ({ data }) => {
       if (data.user) {
-        const { data: prof } = await supabase.from("profiles").select("username, account_type, coins").eq("id", data.user.id).single();
+        const { data: prof } = await supabase!.from("profiles").select("username, account_type, coins").eq("id", data.user.id).single();
         if (prof) setProfile(prof);
       }
     });
   }, []);
 
   async function handleLogout() {
-    await supabase.auth.signOut();
+    await supabase?.auth.signOut();
     setProfile(null);
   }
   const taps = useRef(0);

@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+function getSupabase() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+  if (!url || !key) return null;
+  return createClient(url, key);
+}
 
 export default function AuthPage() {
   const router = useRouter();
@@ -21,6 +23,11 @@ export default function AuthPage() {
 
   async function handleFiksiWikiAuth(e: React.FormEvent) {
     e.preventDefault();
+    const supabase = getSupabase();
+    if (!supabase) {
+      setMsg("Konfigurasi Supabase belum terpasang di Environment Variables Vercel.");
+      return;
+    }
     setLoading(true);
     setMsg("");
 
@@ -44,6 +51,11 @@ export default function AuthPage() {
   }
 
   async function handleGmailLogin() {
+    const supabase = getSupabase();
+    if (!supabase) {
+      setMsg("Konfigurasi Supabase belum terpasang di Environment Variables Vercel.");
+      return;
+    }
     setLoading(true);
     setMsg("");
     const { error } = await supabase.auth.signInWithOAuth({
