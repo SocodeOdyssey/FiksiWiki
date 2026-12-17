@@ -7,7 +7,7 @@ import { getSupabase } from "@/lib/supabase";
 
 export default function AuthPage() {
   const router = useRouter();
-  const [method, setMethod] = useState<"choose" | "gmail" | "fiksiwiki">("choose");
+  const [view, setView] = useState<"main" | "fiksiwiki">("main");
   const [mode, setMode] = useState<"login" | "register">("login");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -19,10 +19,20 @@ export default function AuthPage() {
     const handlePageShow = (e: PageTransitionEvent) => {
       if (e.persisted) window.location.reload();
     };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") setLoading(false);
+    };
+
     window.addEventListener("pageshow", handlePageShow);
+    document.addEventListener("visibilitychange", handleVisibility);
 
     const supabase = getSupabase();
-    if (!supabase) return () => window.removeEventListener("pageshow", handlePageShow);
+    if (!supabase) {
+      return () => {
+        window.removeEventListener("pageshow", handlePageShow);
+        document.removeEventListener("visibilitychange", handleVisibility);
+      };
+    }
 
     const q = new URLSearchParams(window.location.search);
     const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
@@ -45,9 +55,25 @@ export default function AuthPage() {
 
     return () => {
       window.removeEventListener("pageshow", handlePageShow);
+      document.removeEventListener("visibilitychange", handleVisibility);
       sub.subscription.unsubscribe();
     };
   }, [router]);
+
+  async function handleGoogleOAuth() {
+    const supabase = getSupabase();
+    if (!supabase) return setMsg("Konfigurasi Supabase belum aktif.");
+    setLoading(true);
+    setMsg("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth` },
+    });
+    if (error) {
+      setMsg(error.message);
+      setLoading(false);
+    }
+  }
 
   async function handleFiksiWikiAuth(e: React.FormEvent) {
     e.preventDefault();
@@ -75,29 +101,14 @@ export default function AuthPage() {
     setLoading(false);
   }
 
-  async function handleGmailOAuth() {
-    const supabase = getSupabase();
-    if (!supabase) return setMsg("Konfigurasi Supabase belum aktif.");
-    setLoading(true);
-    setMsg("");
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth` },
-    });
-    if (error) {
-      setMsg(error.message);
-      setLoading(false);
-    }
-  }
-
   return (
     <main style={{ colorScheme: "dark" }} className="min-h-screen bg-[#0A0A0A] text-[#EAE8E3] px-5 py-10 flex flex-col justify-between">
       <div className="w-full max-w-sm mx-auto">
         <nav className="mb-10 flex items-center justify-between text-xs font-mono text-[#EAE8E3]/55 border-b border-[#262626] pb-3">
-          {method === "choose" ? (
+          {view === "main" ? (
             <Link href="/" className="hover:text-white">← Kembali</Link>
           ) : (
-            <button type="button" onClick={() => { setMethod("choose"); setMsg(""); setLoading(false); }} className="hover:text-white">
+            <button type="button" onClick={() => { setView("main"); setMsg(""); setLoading(false); }} className="hover:text-white">
               ← Pilih metode
             </button>
           )}
@@ -110,19 +121,34 @@ export default function AuthPage() {
           </div>
         )}
 
-        {method === "choose" && (
+        {view === "main" && (
           <div>
-            <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-6">Pilih Metode</h1>
-            <div className="space-y-3">
-              <button type="button" onClick={() => { setMethod("gmail"); setMsg(""); }} className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left">
-                <span className="font-serif text-base font-semibold">Gmail Account</span>
-                <span className="font-mono text-xs text-[#EAE8E3]/50">→</span>
-              </button>
-              <button type="button" onClick={() => { setMethod("fiksiwiki"); setMsg(""); }} className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left">
-                <span className="font-serif text-base font-semibold">FiksiWiki Account</span>
-                <span className="font-mono text-xs text-[#EAE8E3]/50">→</span>
-              </button>
+            <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-6">Masuk ke Arsip</h1>
+
+            <button
+              type="button"
+              onClick={handleGoogleOAuth}
+              disabled={loading}
+              className="w-full py-3.5 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white transition-colors"
+            >
+              {loading ? "Menghubungkan..." : "Lanjutkan dengan Google"}
+            </button>
+
+            <div className="my-5 flex items-center gap-3 text-[11px] font-mono text-[#EAE8E3]/35">
+              <span className="h-px flex-1 bg-[#262626]" />
+              <span>ATAU</span>
+              <span className="h-px flex-1 bg-[#262626]" />
             </div>
+
+            <button
+              type="button"
+              onClick={() => { setView("fiksiwiki"); setMsg(""); }}
+              className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left transition-colors"
+            >
+              <span className="font-serif text-sm font-semibold text-[#EAE8E3]">FiksiWiki Account</span>
+              <span className="font-mono text-xs text-[#EAE8E3]/50">→</span>
+            </button>
+
             <div className="mt-8 text-center">
               <Link href="/" className="text-xs font-mono text-[#EAE8E3]/50 underline underline-offset-4 hover:text-white">
                 Lanjutkan sebagai Tamu
@@ -131,27 +157,19 @@ export default function AuthPage() {
           </div>
         )}
 
-        {method === "gmail" && (
-          <div>
-            <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-6">Gmail Account</h1>
-            <div className="space-y-3">
-              <button type="button" onClick={handleGmailOAuth} disabled={loading} className="w-full py-3 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white">
-                {loading ? "Menghubungkan..." : "Masuk dengan Gmail"}
-              </button>
-              <button type="button" onClick={handleGmailOAuth} disabled={loading} className="w-full py-3 px-4 border border-[#262626] bg-[#111111] hover:border-[#525252] font-mono text-xs text-[#EAE8E3]">
-                {loading ? "Menghubungkan..." : "Daftar dengan Gmail"}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {method === "fiksiwiki" && (
+        {view === "fiksiwiki" && (
           <div>
             <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-5">FiksiWiki Account</h1>
+
             <div className="flex gap-5 border-b border-[#262626] mb-5 text-xs font-mono">
-              <button type="button" onClick={() => { setMode("login"); setMsg(""); }} className={mode === "login" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}>Masuk</button>
-              <button type="button" onClick={() => { setMode("register"); setMsg(""); }} className={mode === "register" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}>Daftar</button>
+              <button type="button" onClick={() => { setMode("login"); setMsg(""); }} className={mode === "login" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}>
+                Masuk
+              </button>
+              <button type="button" onClick={() => { setMode("register"); setMsg(""); }} className={mode === "register" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}>
+                Daftar
+              </button>
             </div>
+
             <form onSubmit={handleFiksiWikiAuth} className="space-y-3.5 text-xs">
               {mode === "register" && (
                 <div>
@@ -159,15 +177,18 @@ export default function AuthPage() {
                   <input type="text" required value={username} onChange={(e) => setUsername(e.target.value)} className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]" />
                 </div>
               )}
+
               <div>
                 <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Email</label>
                 <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]" />
               </div>
+
               <div>
                 <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Kata Sandi</label>
                 <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]" />
               </div>
-              <button type="submit" disabled={loading} className="w-full py-3 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono font-bold hover:bg-white">
+
+              <button type="submit" disabled={loading} className="w-full py-3 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono font-bold hover:bg-white transition-colors">
                 {loading ? "Memproses..." : mode === "login" ? "Masuk" : "Daftar"}
               </button>
             </form>
