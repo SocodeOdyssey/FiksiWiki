@@ -16,19 +16,19 @@ export default function AuthPage() {
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
+    const handlePageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", handlePageShow);
+
     const supabase = getSupabase();
-    if (!supabase) return;
+    if (!supabase) return () => window.removeEventListener("pageshow", handlePageShow);
 
-    const searchParams = new URLSearchParams(window.location.search);
-    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const errDesc =
-      searchParams.get("error_description") ||
-      hashParams.get("error_description") ||
-      searchParams.get("error") ||
-      hashParams.get("error");
-
-    if (errDesc) {
-      setMsg(`Gagal masuk: ${decodeURIComponent(errDesc.replace(/\+/g, " "))}`);
+    const q = new URLSearchParams(window.location.search);
+    const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const err = q.get("error_description") || h.get("error_description") || q.get("error") || h.get("error");
+    if (err) {
+      setMsg(`Gagal: ${decodeURIComponent(err.replace(/\+/g, " "))}`);
       setLoading(false);
     }
 
@@ -44,6 +44,7 @@ export default function AuthPage() {
     });
 
     return () => {
+      window.removeEventListener("pageshow", handlePageShow);
       sub.subscription.unsubscribe();
     };
   }, [router]);
@@ -51,10 +52,7 @@ export default function AuthPage() {
   async function handleFiksiWikiAuth(e: React.FormEvent) {
     e.preventDefault();
     const supabase = getSupabase();
-    if (!supabase) {
-      setMsg("Konfigurasi Supabase belum aktif.");
-      return;
-    }
+    if (!supabase) return setMsg("Konfigurasi Supabase belum aktif.");
     setLoading(true);
     setMsg("");
 
@@ -79,10 +77,7 @@ export default function AuthPage() {
 
   async function handleGmailOAuth() {
     const supabase = getSupabase();
-    if (!supabase) {
-      setMsg("Konfigurasi Supabase belum aktif.");
-      return;
-    }
+    if (!supabase) return setMsg("Konfigurasi Supabase belum aktif.");
     setLoading(true);
     setMsg("");
     const { error } = await supabase.auth.signInWithOAuth({
@@ -102,11 +97,7 @@ export default function AuthPage() {
           {method === "choose" ? (
             <Link href="/" className="hover:text-white">← Kembali</Link>
           ) : (
-            <button
-              type="button"
-              onClick={() => { setMethod("choose"); setMsg(""); setLoading(false); }}
-              className="hover:text-white"
-            >
+            <button type="button" onClick={() => { setMethod("choose"); setMsg(""); setLoading(false); }} className="hover:text-white">
               ← Pilih metode
             </button>
           )}
@@ -123,25 +114,15 @@ export default function AuthPage() {
           <div>
             <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-6">Pilih Metode</h1>
             <div className="space-y-3">
-              <button
-                type="button"
-                onClick={() => { setMethod("gmail"); setMsg(""); }}
-                className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left transition-colors"
-              >
-                <span className="font-serif text-base font-semibold text-[#EAE8E3]">Gmail Account</span>
+              <button type="button" onClick={() => { setMethod("gmail"); setMsg(""); }} className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left">
+                <span className="font-serif text-base font-semibold">Gmail Account</span>
                 <span className="font-mono text-xs text-[#EAE8E3]/50">→</span>
               </button>
-
-              <button
-                type="button"
-                onClick={() => { setMethod("fiksiwiki"); setMsg(""); }}
-                className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left transition-colors"
-              >
-                <span className="font-serif text-base font-semibold text-[#EAE8E3]">FiksiWiki Account</span>
+              <button type="button" onClick={() => { setMethod("fiksiwiki"); setMsg(""); }} className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left">
+                <span className="font-serif text-base font-semibold">FiksiWiki Account</span>
                 <span className="font-mono text-xs text-[#EAE8E3]/50">→</span>
               </button>
             </div>
-
             <div className="mt-8 text-center">
               <Link href="/" className="text-xs font-mono text-[#EAE8E3]/50 underline underline-offset-4 hover:text-white">
                 Lanjutkan sebagai Tamu
@@ -154,21 +135,10 @@ export default function AuthPage() {
           <div>
             <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-6">Gmail Account</h1>
             <div className="space-y-3">
-              <button
-                type="button"
-                onClick={handleGmailOAuth}
-                disabled={loading}
-                className="w-full py-3 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white transition-colors"
-              >
+              <button type="button" onClick={handleGmailOAuth} disabled={loading} className="w-full py-3 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white">
                 {loading ? "Menghubungkan..." : "Masuk dengan Gmail"}
               </button>
-
-              <button
-                type="button"
-                onClick={handleGmailOAuth}
-                disabled={loading}
-                className="w-full py-3 px-4 border border-[#262626] bg-[#111111] hover:border-[#525252] font-mono text-xs text-[#EAE8E3] transition-colors"
-              >
+              <button type="button" onClick={handleGmailOAuth} disabled={loading} className="w-full py-3 px-4 border border-[#262626] bg-[#111111] hover:border-[#525252] font-mono text-xs text-[#EAE8E3]">
                 {loading ? "Menghubungkan..." : "Daftar dengan Gmail"}
               </button>
             </div>
@@ -178,66 +148,26 @@ export default function AuthPage() {
         {method === "fiksiwiki" && (
           <div>
             <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-5">FiksiWiki Account</h1>
-
             <div className="flex gap-5 border-b border-[#262626] mb-5 text-xs font-mono">
-              <button
-                type="button"
-                onClick={() => { setMode("login"); setMsg(""); }}
-                className={mode === "login" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}
-              >
-                Masuk
-              </button>
-              <button
-                type="button"
-                onClick={() => { setMode("register"); setMsg(""); }}
-                className={mode === "register" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}
-              >
-                Daftar
-              </button>
+              <button type="button" onClick={() => { setMode("login"); setMsg(""); }} className={mode === "login" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}>Masuk</button>
+              <button type="button" onClick={() => { setMode("register"); setMsg(""); }} className={mode === "register" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}>Daftar</button>
             </div>
-
             <form onSubmit={handleFiksiWikiAuth} className="space-y-3.5 text-xs">
               {mode === "register" && (
                 <div>
                   <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Username</label>
-                  <input
-                    type="text"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
-                  />
+                  <input type="text" required value={username} onChange={(e) => setUsername(e.target.value)} className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]" />
                 </div>
               )}
-
               <div>
                 <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Email</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
-                />
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]" />
               </div>
-
               <div>
                 <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Kata Sandi</label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
-                />
+                <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]" />
               </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono font-bold hover:bg-white transition-colors"
-              >
+              <button type="submit" disabled={loading} className="w-full py-3 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono font-bold hover:bg-white">
                 {loading ? "Memproses..." : mode === "login" ? "Masuk" : "Daftar"}
               </button>
             </form>
