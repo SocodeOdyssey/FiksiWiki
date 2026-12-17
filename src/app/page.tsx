@@ -3,9 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
-
-const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!) : null;
+import { getSupabase } from "@/lib/supabase";
 
 type Lang = "id" | "en";
 
@@ -50,18 +48,57 @@ export default function HomePage() {
   const [profile, setProfile] = useState<{ username: string; account_type: string; coins: number } | null>(null);
 
   useEffect(() => {
-    supabase?.auth.getUser().then(async ({ data }) => {
-      if (data.user) {
-        const { data: prof } = await supabase!.from("profiles").select("username, account_type, coins").eq("id", data.user.id).single();
-        if (prof) setProfile(prof);
+    const supabase = getSupabase();
+    if (!supabase) return;
+
+    async function loadUserProfile() {
+      const { data: { session } } = await supabase!.auth.getSession();
+      const user = session?.user;
+      if (!user) {
+        setProfile(null);
+        return;
       }
+
+      const { data: prof } = await supabase!
+        .from("profiles")
+        .select("username, account_type, coins")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (prof) {
+        setProfile(prof);
+      } else {
+        const provider = user.app_metadata?.provider || "email";
+        const fallbackName =
+          user.user_metadata?.username ||
+          user.user_metadata?.full_name ||
+          user.email?.split("@")[0] ||
+          "pengaju";
+        setProfile({
+          username: fallbackName,
+          account_type: provider === "google" ? "gmail" : "fiksiwiki",
+          coins: provider === "google" ? 3 : 0,
+        });
+      }
+    }
+
+    loadUserProfile();
+
+    const { data: sub } = supabase.auth.onAuthStateChange(() => {
+      loadUserProfile();
     });
+
+    return () => {
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   async function handleLogout() {
+    const supabase = getSupabase();
     await supabase?.auth.signOut();
     setProfile(null);
   }
+
   const taps = useRef(0);
   const timer = useRef<NodeJS.Timeout | null>(null);
 
@@ -101,30 +138,31 @@ export default function HomePage() {
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#141414] border border-[#262626] text-xs font-mono px-3.5 py-1.5">
           {toast}
         </div>
-)}
+      )}
 
       <div className="w-full max-w-xl mx-auto flex-1 flex flex-col justify-between">
         <div>
-        <div className="mb-6 pb-3 border-b border-[#262626] flex items-center justify-between text-[11px] font-mono">
-          {profile ? (
-            <>
-              <div className="flex items-center gap-2">
-                <span className="text-[#EAE8E3] font-bold">@{profile.username}</span>
-                {profile.account_type === "gmail" ? (
-                  <span className="px-1.5 py-0.5 border border-amber-500/40 text-amber-400">PENGAJU • {profile.coins} KOIN</span>
-                ) : (
-                  <span className="px-1.5 py-0.5 border border-emerald-500/40 text-emerald-400">VOTER SCP</span>
-                )}
-              </div>
-              <button type="button" onClick={handleLogout} className="text-[#EAE8E3]/55 underline underline-offset-4 hover:text-white">Keluar</button>
-            </>
-          ) : (
-            <>
-              <span className="text-[#EAE8E3]/55">MODE: GUEST (BACA)</span>
-              <Link href="/auth" className="text-[#EAE8E3] underline underline-offset-4 hover:text-white">Masuk / Daftar →</Link>
-            </>
-          )}
-        </div>
+          <div className="mb-6 pb-3 border-b border-[#262626] flex items-center justify-between text-[11px] font-mono">
+            {profile ? (
+              <>
+                <div className="flex items-center gap-2">
+                  <span className="text-[#EAE8E3] font-bold">@{profile.username}</span>
+                  {profile.account_type === "gmail" ? (
+                    <span className="px-1.5 py-0.5 border border-amber-500/40 text-amber-400">PENGAJU • {profile.coins} KOIN</span>
+                  ) : (
+                    <span className="px-1.5 py-0.5 border border-emerald-500/40 text-emerald-400">PENILAI ARSIP</span>
+                  )}
+                </div>
+                <button type="button" onClick={handleLogout} className="text-[#EAE8E3]/55 underline underline-offset-4 hover:text-white">Keluar</button>
+              </>
+            ) : (
+              <>
+                <span className="text-[#EAE8E3]/55">MODE: GUEST (BACA)</span>
+                <Link href="/auth" className="text-[#EAE8E3] underline underline-offset-4 hover:text-white">Masuk / Daftar →</Link>
+              </>
+            )}
+          </div>
+
           <header className="text-center pb-6 border-b border-[#262626]">
             <p className="font-mono text-[10px] tracking-[0.2em] text-[#EAE8E3]/45 mb-3">{t.kicker}</p>
             <button type="button" onClick={onLogoTap} className="inline-flex items-center justify-center select-none active:scale-95 transition-transform">
@@ -140,9 +178,9 @@ export default function HomePage() {
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-[#EAE8E3]/60">
               <span>{t.by} <strong className="text-[#EAE8E3]">XoxaMetraclov</strong></span>
               <span>•</span>
-              <a href="https://tiktok.com/@abxarnebula_" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">TikTok ↗</a>
+              <a href="https://tiktok.com_" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">TikTok ↗</a>
               <span>•</span>
-              <a href="https://youtube.com/@TheFlyingMachiner" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">YouTube ↗</a>
+              <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="underline decoration-[#404040] underline-offset-4 hover:text-white">YouTube ↗</a>
             </div>
           </header>
 
@@ -184,7 +222,6 @@ export default function HomePage() {
             </ul>
           </section>
         </div>
-          
 
         <footer className="mt-12 pt-4 border-t border-[#262626] text-center font-mono text-[11px] text-[#EAE8E3]/50 space-y-1">
           <p>v0.1 — VS-AFOCS Narrative System</p>
