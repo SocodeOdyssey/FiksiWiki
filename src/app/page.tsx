@@ -159,7 +159,9 @@ export default function HomePage() {
               <>
                 <div className="flex items-center gap-2 text-[#EAE8E3]/70">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 11.45 21.95 10.91 21.86 10.39C20.5 10.8 19.05 9.95 18.8 8.55C17.4 8.3 16.55 6.85 16.96 5.49C16.25 4.2 14.75 3.65 13.45 4.25C12.98 2.8 12.5 2 12 2ZM12 8.5C10.07 8.5 8.5 10.07 8.5 12C8.5 13.93 10.07 15.5 12 15.5C13.93 15.5 15.5 13.93 15.5 12C15.5 10.07 13.93 8.5 12 8.5Z" fill="#EAE8E3" fillOpacity="0.75" />
+                    <rect width="24" height="24" rx="12" fill="#262626" />
+                    <circle cx="12" cy="9.5" r="3.6" fill="#9CA3AF" />
+                    <path d="M5.5 20.5C5.5 16.91 8.41 14 12 14C15.59 14 18.5 16.91 18.5 20.5H5.5Z" fill="#9CA3AF" />
                   </svg>
                   <span>Guest Mode</span>
                 </div>
