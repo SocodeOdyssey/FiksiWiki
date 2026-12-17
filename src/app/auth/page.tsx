@@ -14,6 +14,7 @@ function getSupabase() {
 
 export default function AuthPage() {
   const router = useRouter();
+  const [method, setMethod] = useState<"choose" | "gmail" | "fiksiwiki">("choose");
   const [mode, setMode] = useState<"login" | "register">("login");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -25,7 +26,7 @@ export default function AuthPage() {
     e.preventDefault();
     const supabase = getSupabase();
     if (!supabase) {
-      setMsg("Konfigurasi Supabase belum terpasang di Environment Variables Vercel.");
+      setMsg("Konfigurasi Supabase belum aktif.");
       return;
     }
     setLoading(true);
@@ -39,8 +40,8 @@ export default function AuthPage() {
       });
       if (error) setMsg(error.message);
       else {
-        setMsg("Akun FiksiWiki berhasil dibuat! Mengalihkan ke indeks...");
-        setTimeout(() => router.push("/"), 1000);
+        setMsg("Akun dibuat. Mengalihkan...");
+        setTimeout(() => router.push("/"), 800);
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -50,10 +51,10 @@ export default function AuthPage() {
     setLoading(false);
   }
 
-  async function handleGmailLogin() {
+  async function handleGmailOAuth() {
     const supabase = getSupabase();
     if (!supabase) {
-      setMsg("Konfigurasi Supabase belum terpasang di Environment Variables Vercel.");
+      setMsg("Konfigurasi Supabase belum aktif.");
       return;
     }
     setLoading(true);
@@ -69,121 +70,155 @@ export default function AuthPage() {
   }
 
   return (
-    <main style={{ colorScheme: "dark" }} className="min-h-screen bg-[#0A0A0A] text-[#EAE8E3] px-5 py-10">
-      <div className="w-full max-w-md mx-auto">
-        <nav className="mb-8 flex items-center justify-between text-xs font-mono text-[#EAE8E3]/60 border-b border-[#262626] pb-3">
-          <Link href="/" className="hover:text-white">← Mode Guest (Kembali)</Link>
-          <span>GERBANG AKUN • VOL. 01</span>
+    <main style={{ colorScheme: "dark" }} className="min-h-screen bg-[#0A0A0A] text-[#EAE8E3] px-5 py-10 flex flex-col justify-between">
+      <div className="w-full max-w-sm mx-auto">
+        <nav className="mb-10 flex items-center justify-between text-xs font-mono text-[#EAE8E3]/55 border-b border-[#262626] pb-3">
+          {method === "choose" ? (
+            <Link href="/" className="hover:text-white">← Kembali</Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => { setMethod("choose"); setMsg(""); }}
+              className="hover:text-white"
+            >
+              ← Pilih metode
+            </button>
+          )}
+          <span>FIKSIWIKI</span>
         </nav>
 
-        <header className="pb-5 border-b border-[#262626]">
-          <p className="font-mono text-[10px] tracking-[0.2em] text-[#EAE8E3]/45 mb-1">IDENTITAS ARSIP FIKSIWIKI</p>
-          <h1 className="font-serif text-2xl font-bold text-[#EAE8E3]">Pilih Jalur Akses Akun</h1>
-          <p className="mt-2 text-xs text-[#EAE8E3]/70 leading-relaxed">
-            Setiap jalur memiliki fungsi berbeda demi menjaga objektivitas arsip dan mencegah konflik kepentingan.
-          </p>
-        </header>
+        {method === "choose" && (
+          <div>
+            <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-6">Pilih Metode</h1>
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => { setMethod("gmail"); setMsg(""); }}
+                className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left transition-colors"
+              >
+                <span className="font-serif text-base font-semibold text-[#EAE8E3]">Gmail Account</span>
+                <span className="font-mono text-xs text-[#EAE8E3]/50">→</span>
+              </button>
 
-        <section className="py-5 border-b border-[#262626]">
-          <div className="flex items-center justify-between mb-2">
-            <span className="font-mono text-xs font-bold text-amber-400">JALUR PENGAJU KARYA</span>
-            <span className="font-mono text-[10px] px-2 py-0.5 border border-[#262626] text-[#EAE8E3]/70">MODAL +3 KOIN</span>
+              <button
+                type="button"
+                onClick={() => { setMethod("fiksiwiki"); setMsg(""); }}
+                className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left transition-colors"
+              >
+                <span className="font-serif text-base font-semibold text-[#EAE8E3]">FiksiWiki Account</span>
+                <span className="font-mono text-xs text-[#EAE8E3]/50">→</span>
+              </button>
+            </div>
+
+            <div className="mt-8 text-center">
+              <Link href="/" className="text-xs font-mono text-[#EAE8E3]/50 underline underline-offset-4 hover:text-white">
+                Lanjutkan sebagai Tamu
+              </Link>
+            </div>
           </div>
-          <p className="text-xs text-[#EAE8E3]/75 mb-3">
-            <strong>Gmail Account:</strong> Hak eksklusif mengajukan profil karakter, verse/kosmologi, karya fiksi, serta berdiskusi di <em>Threads</em>.
-          </p>
-          <button
-            type="button"
-            onClick={handleGmailLogin}
-            disabled={loading}
-            className="w-full py-2.5 px-4 border border-[#404040] bg-[#141414] hover:bg-[#1F1F1F] text-xs font-mono tracking-wide transition-colors"
-          >
-            Masuk / Daftar dengan Gmail →
-          </button>
-        </section>
+        )}
 
-        <section className="py-5 border-b border-[#262626]">
-          <div className="flex items-center justify-between mb-2">
-            <span className="font-mono text-xs font-bold text-emerald-400">JALUR KURATOR &amp; VOTING SCP</span>
-            <span className="font-mono text-[10px] px-2 py-0.5 border border-[#262626] text-[#EAE8E3]/70">HAK VOTE ▲/▼</span>
+        {method === "gmail" && (
+          <div>
+            <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-6">Gmail Account</h1>
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={handleGmailOAuth}
+                disabled={loading}
+                className="w-full py-3 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white transition-colors"
+              >
+                {loading ? "Menghubungkan..." : "Masuk dengan Gmail"}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleGmailOAuth}
+                disabled={loading}
+                className="w-full py-3 px-4 border border-[#262626] bg-[#111111] hover:border-[#525252] font-mono text-xs text-[#EAE8E3] transition-colors"
+              >
+                {loading ? "Menghubungkan..." : "Daftar dengan Gmail"}
+              </button>
+            </div>
+            {msg && <p className="mt-4 font-mono text-[11px] text-amber-300">{msg}</p>}
           </div>
-          <p className="text-xs text-[#EAE8E3]/75 mb-4">
-            <strong>FiksiWiki Account:</strong> Hak eksklusif memberi <em>Upvote/Downvote</em> kualitas arsip (ala SCP) dan ikut <em>Threads</em>.
-          </p>
+        )}
 
-          <div className="flex gap-4 border-b border-[#262626] mb-4 text-xs font-mono">
-            <button
-              type="button"
-              onClick={() => setMode("login")}
-              className={mode === "login" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/50"}
-            >
-              Masuk Akun
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("register")}
-              className={mode === "register" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/50"}
-            >
-              Daftar Baru
-            </button>
-          </div>
+        {method === "fiksiwiki" && (
+          <div>
+            <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-5">FiksiWiki Account</h1>
 
-          <form onSubmit={handleFiksiWikiAuth} className="space-y-3 text-xs">
-            {mode === "register" && (
+            <div className="flex gap-5 border-b border-[#262626] mb-5 text-xs font-mono">
+              <button
+                type="button"
+                onClick={() => { setMode("login"); setMsg(""); }}
+                className={mode === "login" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}
+              >
+                Masuk
+              </button>
+              <button
+                type="button"
+                onClick={() => { setMode("register"); setMsg(""); }}
+                className={mode === "register" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}
+              >
+                Daftar
+              </button>
+            </div>
+
+            <form onSubmit={handleFiksiWikiAuth} className="space-y-3.5 text-xs">
+              {mode === "register" && (
+                <div>
+                  <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Username</label>
+                  <input
+                    type="text"
+                    required
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
+                  />
+                </div>
+              )}
+
               <div>
-                <label className="block font-mono text-[11px] text-[#EAE8E3]/60 mb-1">Username Penulis / Voter</label>
+                <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Email</label>
                 <input
-                  type="text"
+                  type="email"
                   required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="contoh: arsip_naratif"
-                  className="w-full bg-[#121212] border border-[#262626] px-3 py-2 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
                 />
               </div>
-            )}
-            <div>
-              <label className="block font-mono text-[11px] text-[#EAE8E3]/60 mb-1">Email</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@email.com"
-                className="w-full bg-[#121212] border border-[#262626] px-3 py-2 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
-              />
-            </div>
-            <div>
-              <label className="block font-mono text-[11px] text-[#EAE8E3]/60 mb-1">Kata Sandi</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimal 6 karakter"
-                className="w-full bg-[#121212] border border-[#262626] px-3 py-2 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
-              />
-            </div>
 
-            {msg && <p className="font-mono text-[11px] text-amber-300">{msg}</p>}
+              <div>
+                <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Kata Sandi</label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
+                />
+              </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-2.5 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono font-bold hover:bg-white transition-colors"
-            >
-              {loading ? "Memproses..." : mode === "login" ? "Masuk ke FiksiWiki Account" : "Buat FiksiWiki Account"}
-            </button>
-          </form>
-        </section>
+              {msg && <p className="font-mono text-[11px] text-amber-300">{msg}</p>}
 
-        <section className="pt-4 text-center">
-          <Link href="/" className="text-xs font-mono text-[#EAE8E3]/55 underline underline-offset-4 hover:text-white">
-            Lanjutkan Menjelajah sebagai Guest (Hanya Baca)
-          </Link>
-        </section>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono font-bold hover:bg-white transition-colors"
+              >
+                {loading ? "Memproses..." : mode === "login" ? "Masuk" : "Daftar"}
+              </button>
+            </form>
+          </div>
+        )}
       </div>
+
+      <footer className="w-full max-w-sm mx-auto pt-6 border-t border-[#262626] text-[11px] font-mono text-[#EAE8E3]/40 text-center">
+        FiksiWiki • VS-AFOCS
+      </footer>
     </main>
   );
 }
