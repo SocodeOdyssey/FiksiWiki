@@ -90,13 +90,12 @@ export default function HomePage() {
           <header className="text-center pb-6 border-b border-[#262626]">
             <p className="font-mono text-[10px] tracking-[0.2em] text-[#EAE8E3]/45 mb-3">{t.kicker}</p>
             <button type="button" onClick={onLogoTap} className="inline-flex items-center justify-center select-none active:scale-95 transition-transform">
-              <svg width="164" height="74" viewBox="0 0 164 74" fill="none" aria-label="FvsW FiksiWiki">
+              <svg width="150" height="54" viewBox="0 0 150 54" fill="none" aria-label="FvsW">
                 <g transform="skewX(-12) translate(16, 0)">
                   <path d="M12 6H46V15H23V24H42V33H23V48H12V6Z" fill="#DC2626" />
                   <path d="M68 6H79L86 33L93 6H103L110 33L117 6H128L116 48H105L98 22L91 48H80L68 6Z" fill="#2563EB" />
                   <text x="57" y="34" textAnchor="middle" fill="#FFFFFF" stroke="#000000" strokeWidth="3.5" paintOrder="stroke" fontFamily="system-ui, sans-serif" fontWeight="900" fontSize="20">vs</text>
                 </g>
-                <text x="82" y="67" textAnchor="middle" fill="#FFFFFF" stroke="#000000" strokeWidth="2.5" paintOrder="stroke" fontFamily="system-ui, sans-serif" fontWeight="900" fontStyle="italic" fontSize="16" letterSpacing="0.5">FiksiWiki</text>
               </svg>
             </button>
             <p className="mt-4 text-xs sm:text-sm text-[#EAE8E3]/80 leading-relaxed max-w-md mx-auto">{t.desc}</p>
