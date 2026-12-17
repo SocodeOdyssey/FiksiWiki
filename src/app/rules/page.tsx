@@ -49,8 +49,8 @@ export default function RulesPage() {
               </table>
             </div>
             <ul className="list-disc pl-4 space-y-2">
-              <li><strong className="text-[#EAE8E3]">Reward Kelengkapan &amp; Bukti (Maks. +6 Koin):</strong> Tambahan koin diberikan setelah pengajuan disetujui kurator berdasarkan tingkat kelengkapan, kerapian bahasa, dan keseriusan penyusunan.</li>
-              <li><strong className="text-[#EAE8E3]">Lampiran Bukti Valid:</strong> Menyertakan bukti kutipan dialog asli (<em>canon quotes</em>), tangkapan layar cerita, atau rujukan bab memberikan bonus koin lebih tinggi hingga batas maksimal +6 koin.</li>
+              <li><strong className="text-[#EAE8E3]">Reward Kelengkapan &amp; Bukti (+1 hingga +6 Koin):</strong> Tambahan koin diberikan setelah pengajuan disetujui kurator berdasarkan tingkat kelengkapan, kerapian bahasa, dan keseriusan penyusunan.</li>
+              <li><strong className="text-[#EAE8E3]">Lampiran Bukti Valid:</strong> Menyertakan bukti kutipan dialog asli (<em>canon quotes</em>), tangkapan layar cerita, atau rujukan bab meningkatkan perolehan reward secara bertahap dari +1 hingga batas maksimal +6 koin.</li>
               <li><strong className="text-[#EAE8E3]">Koin Hangus:</strong> Pengajuan yang ditolak karena melanggar Anti-NLF, terdeteksi AI mentah, melanggar aturan bahasa/SARA, atau ditulis asal-asalan akan membuat koin hangus.</li>
             </ul>
           </section>
