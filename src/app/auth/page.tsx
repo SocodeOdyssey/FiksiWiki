@@ -19,12 +19,23 @@ export default function AuthPage() {
     const supabase = getSupabase();
     if (!supabase) return;
 
-    const params = new URLSearchParams(window.location.search);
-    const errDesc = params.get("error_description");
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const errDesc =
+      searchParams.get("error_description") ||
+      hashParams.get("error_description") ||
+      searchParams.get("error") ||
+      hashParams.get("error");
+
     if (errDesc) {
-      setMsg(decodeURIComponent(errDesc));
+      setMsg(`Gagal masuk: ${decodeURIComponent(errDesc.replace(/\+/g, " "))}`);
       setLoading(false);
     }
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) setMsg(`Session error: ${error.message}`);
+      else if (data.session) router.replace("/");
+    });
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session) {
@@ -102,6 +113,12 @@ export default function AuthPage() {
           <span>FIKSIWIKI</span>
         </nav>
 
+        {msg && (
+          <div className="mb-6 p-3 border border-amber-500/40 bg-amber-500/10 font-mono text-[11px] text-amber-300 break-words">
+            {msg}
+          </div>
+        )}
+
         {method === "choose" && (
           <div>
             <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-6">Pilih Metode</h1>
@@ -155,7 +172,6 @@ export default function AuthPage() {
                 {loading ? "Menghubungkan..." : "Daftar dengan Gmail"}
               </button>
             </div>
-            {msg && <p className="mt-4 font-mono text-[11px] text-amber-300">{msg}</p>}
           </div>
         )}
 
@@ -216,8 +232,6 @@ export default function AuthPage() {
                   className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
                 />
               </div>
-
-              {msg && <p className="font-mono text-[11px] text-amber-300">{msg}</p>}
 
               <button
                 type="submit"
