@@ -18,9 +18,10 @@ export default function RulesPage() {
         <div className="divide-y divide-[#262626] text-xs sm:text-sm leading-relaxed text-[#EAE8E3]/85">
           <section className="py-6">
             <span className="font-mono text-[11px] text-[#EAE8E3]/50">PASAL I</span>
-            <h2 className="font-serif text-xl font-semibold text-[#EAE8E3] mt-0.5 mb-3">Pedoman Pengajuan Arsip (Submission)</h2>
+            <h2 className="font-serif text-xl font-semibold text-[#EAE8E3] mt-0.5 mb-3">Pedoman Pengajuan &amp; Tata Bahasa</h2>
             <ul className="list-disc pl-4 space-y-2">
               <li><strong className="text-[#EAE8E3]">Kejelasan Konteks Cerita:</strong> Setiap entri karakter, kosmologi, maupun karya fiksi wajib memiliki latar belakang cerita yang jelas dan dapat diverifikasi.</li>
+              <li><strong className="text-[#EAE8E3]">Standar Tata Bahasa &amp; Keterbacaan:</strong> Entri wajib ditulis menggunakan bahasa yang rapi, jelas, dan mudah dipahami (hindari singkatan ekstrem, tulisan alay, atau teks acak tidak bermakna).</li>
               <li><strong className="text-[#EAE8E3]">Evaluasi Naratif Murni:</strong> Penentuan skala wajib merujuk pada konsistensi cerita sistem VS-AFOCS, bukan kalkulasi fisika, rumus matematika, maupun <em>pixel scaling</em>.</li>
               <li><strong className="text-[#EAE8E3]">Kesesuaian Kategori:</strong> Pengaju wajib memilih kategori yang tepat (OC, Story, Non-Story, Fiksi Populer, atau Fiksi Parodi).</li>
             </ul>
@@ -43,13 +44,14 @@ export default function RulesPage() {
                   <tr><td className="py-2 px-3">Verse / Kosmologi OC</td><td className="py-2 px-3 text-right font-mono text-amber-400">-2 Koin</td></tr>
                   <tr><td className="py-2 px-3">Fiksi Story &amp; Non-Story</td><td className="py-2 px-3 text-right font-mono text-amber-400">-3 Koin</td></tr>
                   <tr><td className="py-2 px-3">Fiksi Populer</td><td className="py-2 px-3 text-right font-mono text-amber-400">-5 Koin</td></tr>
+                  <tr><td className="py-2 px-3">Batas Maksimal Reward Kelengkapan</td><td className="py-2 px-3 text-right font-mono text-emerald-400">Maks. +6 Koin</td></tr>
                 </tbody>
               </table>
             </div>
             <ul className="list-disc pl-4 space-y-2">
-              <li><strong className="text-[#EAE8E3]">Reward Kelengkapan &amp; Bukti:</strong> Tambahan koin diberikan setelah pengajuan disetujui kurator berdasarkan tingkat kelengkapan dan keseriusan penyusunan.</li>
-              <li><strong className="text-[#EAE8E3]">Lampiran Bukti Valid:</strong> Menyertakan bukti kutipan dialog asli (<em>canon quotes</em>), tangkapan layar cerita, atau rujukan bab memberikan bonus koin lebih tinggi.</li>
-              <li><strong className="text-[#EAE8E3]">Koin Hangus:</strong> Pengajuan yang ditolak karena melanggar Anti-NLF, terdeteksi AI mentah, atau ditulis asal-asalan tanpa bukti akan membuat koin hangus.</li>
+              <li><strong className="text-[#EAE8E3]">Reward Kelengkapan &amp; Bukti (Maks. +6 Koin):</strong> Tambahan koin diberikan setelah pengajuan disetujui kurator berdasarkan tingkat kelengkapan, kerapian bahasa, dan keseriusan penyusunan.</li>
+              <li><strong className="text-[#EAE8E3]">Lampiran Bukti Valid:</strong> Menyertakan bukti kutipan dialog asli (<em>canon quotes</em>), tangkapan layar cerita, atau rujukan bab memberikan bonus koin lebih tinggi hingga batas maksimal +6 koin.</li>
+              <li><strong className="text-[#EAE8E3]">Koin Hangus:</strong> Pengajuan yang ditolak karena melanggar Anti-NLF, terdeteksi AI mentah, melanggar aturan bahasa/SARA, atau ditulis asal-asalan akan membuat koin hangus.</li>
             </ul>
           </section>
 
@@ -75,11 +77,12 @@ export default function RulesPage() {
 
           <section className="py-6">
             <span className="font-mono text-[11px] text-[#EAE8E3]/50">PASAL V</span>
-            <h2 className="font-serif text-xl font-semibold text-[#EAE8E3] mt-0.5 mb-3">Etika &amp; Aturan Komunikasi Threads</h2>
+            <h2 className="font-serif text-xl font-semibold text-[#EAE8E3] mt-0.5 mb-3">Etika Komunikasi Threads &amp; Larangan SARA</h2>
             <ul className="list-disc pl-4 space-y-2">
+              <li><strong className="text-[#EAE8E3]">Nol Toleransi SARA &amp; Ujaran Kebencian:</strong> Dilarang keras membawa isu SARA (Suku, Agama, Ras, dan Antargolongan), rasisme, diskriminasi, maupun konten bermuatan kebencian baik di dalam profil karakter, cerita, maupun utas forum.</li>
+              <li><strong className="text-[#EAE8E3]">Larangan Kata Kasar &amp; Toksisitas:</strong> Dilarang menggunakan umpatan, kata-kata kasar, pelecehan verbal, maupun ancaman terhadap sesama pengguna maupun kreator.</li>
               <li><strong className="text-[#EAE8E3]">Basis Debat Naratif:</strong> Seluruh argumen debat wajib memakai tolok ukur konsistensi cerita VS-AFOCS dan bebas dari argumen NLF.</li>
               <li><strong className="text-[#EAE8E3]">Larangan Balasan AI:</strong> Dilarang mengirim tanggapan debat atau membuat utas baru menggunakan teks hasil generasi AI.</li>
-              <li><strong className="text-[#EAE8E3]">Anti Ad Hominem:</strong> Kritik hanya ditujukan pada struktur narasi dan validitas skala karakter, dilarang menghina kreator OC maupun sesama pengguna.</li>
               <li><strong className="text-[#EAE8E3]">Kesesuaian Kanal:</strong> Posting utas pada kategori yang tepat (Diskusi Lore, Debat Karakter, atau Tanya Jawab Sistem).</li>
             </ul>
           </section>
