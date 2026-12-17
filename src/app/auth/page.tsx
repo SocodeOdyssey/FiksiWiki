@@ -1,16 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
-
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-  if (!url || !key) return null;
-  return createClient(url, key);
-}
+import { getSupabase } from "@/lib/supabase";
 
 export default function AuthPage() {
   const router = useRouter();
@@ -21,6 +14,28 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const errDesc = params.get("error_description");
+    if (errDesc) {
+      setMsg(decodeURIComponent(errDesc));
+      setLoading(false);
+    }
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session) {
+        router.replace("/");
+      }
+    });
+
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, [router]);
 
   async function handleFiksiWikiAuth(e: React.FormEvent) {
     e.preventDefault();
@@ -41,12 +56,12 @@ export default function AuthPage() {
       if (error) setMsg(error.message);
       else {
         setMsg("Akun dibuat. Mengalihkan...");
-        setTimeout(() => router.push("/"), 800);
+        setTimeout(() => router.replace("/"), 800);
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setMsg(error.message);
-      else router.push("/");
+      else router.replace("/");
     }
     setLoading(false);
   }
@@ -61,7 +76,7 @@ export default function AuthPage() {
     setMsg("");
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + "/" },
+      options: { redirectTo: `${window.location.origin}/auth` },
     });
     if (error) {
       setMsg(error.message);
@@ -78,7 +93,7 @@ export default function AuthPage() {
           ) : (
             <button
               type="button"
-              onClick={() => { setMethod("choose"); setMsg(""); }}
+              onClick={() => { setMethod("choose"); setMsg(""); setLoading(false); }}
               className="hover:text-white"
             >
               ← Pilih metode
