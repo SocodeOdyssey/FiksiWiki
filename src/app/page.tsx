@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { createClient } from "@supabase/supabase-js";
+
+const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 
 type Lang = "id" | "en";
 
@@ -44,6 +47,21 @@ export default function HomePage() {
   const [lang, setLang] = useState<Lang>("id");
   const [toast, setToast] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [profile, setProfile] = useState<{ username: string; account_type: string; coins: number } | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (data.user) {
+        const { data: prof } = await supabase.from("profiles").select("username, account_type, coins").eq("id", data.user.id).single();
+        if (prof) setProfile(prof);
+      }
+    });
+  }, []);
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    setProfile(null);
+  }
   const taps = useRef(0);
   const timer = useRef<NodeJS.Timeout | null>(null);
 
@@ -87,6 +105,26 @@ export default function HomePage() {
 
       <div className="w-full max-w-xl mx-auto flex-1 flex flex-col justify-between">
         <div>
+        <div className="mb-6 pb-3 border-b border-[#262626] flex items-center justify-between text-[11px] font-mono">
+          {profile ? (
+            <>
+              <div className="flex items-center gap-2">
+                <span className="text-[#EAE8E3] font-bold">@{profile.username}</span>
+                {profile.account_type === "gmail" ? (
+                  <span className="px-1.5 py-0.5 border border-amber-500/40 text-amber-400">PENGAJU • {profile.coins} KOIN</span>
+                ) : (
+                  <span className="px-1.5 py-0.5 border border-emerald-500/40 text-emerald-400">VOTER SCP</span>
+                )}
+              </div>
+              <button type="button" onClick={handleLogout} className="text-[#EAE8E3]/55 underline underline-offset-4 hover:text-white">Keluar</button>
+            </>
+          ) : (
+            <>
+              <span className="text-[#EAE8E3]/55">MODE: GUEST (BACA)</span>
+              <Link href="/auth" className="text-[#EAE8E3] underline underline-offset-4 hover:text-white">Masuk / Daftar →</Link>
+            </>
+          )}
+        </div>
           <header className="text-center pb-6 border-b border-[#262626]">
             <p className="font-mono text-[10px] tracking-[0.2em] text-[#EAE8E3]/45 mb-3">{t.kicker}</p>
             <button type="button" onClick={onLogoTap} className="inline-flex items-center justify-center select-none active:scale-95 transition-transform">
