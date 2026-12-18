@@ -19,7 +19,7 @@ const DATA = {
     toc: "DAFTAR ISI & INDEKS ARSIP",
     nav: [
       { idx: "I.", title: "Character", desc: "Katalog OC, Story, Non-Story, Populer & Parodi", href: "/characters" },
-      { idx: "II.", title: "Cosmology", desc: "Arsip Verse & 11 Wadah Eksistensi (P)–(U²)", href: "/cosmology" },
+      { idx: "II.", title: "Existence", desc: "Arsip Verse & 11 Wadah Eksistensi (P)–(U²)", href: "/existence" },
       { idx: "III.", title: "Tiering System", desc: "Panduan Lengkap VS-AFOCS Edisi Revisi ke-9", href: "/tiering" },
       { idx: "IV.", title: "Forum", desc: "Threads Diskusi Lore & Debat Karakter", href: "/forum" },
       { idx: "V.", title: "Aturan / Rules", desc: "Pedoman Pengajuan, Koin & Anti-NLF", href: "/rules" },
@@ -34,7 +34,7 @@ const DATA = {
     toc: "TABLE OF CONTENTS & ARCHIVE INDEX",
     nav: [
       { idx: "I.", title: "Character", desc: "Catalog of OC, Story, Non-Story, Popular & Parody", href: "/characters" },
-      { idx: "II.", title: "Cosmology", desc: "Verse Archive & 11 Containers of Existence (P)–(U²)", href: "/cosmology" },
+      { idx: "II.", title: "Existence", desc: "Verse Archive & 11 Containers of Existence (P)–(U²)", href: "/existence" },
       { idx: "III.", title: "Tiering System", desc: "Complete VS-AFOCS 9th Revised Edition Guide", href: "/tiering" },
       { idx: "IV.", title: "Forum", desc: "Lore Discussion Threads & Character Debates", href: "/forum" },
       { idx: "V.", title: "Rules", desc: "Submission Guidelines, Coins & Anti-NLF Policy", href: "/rules" },
