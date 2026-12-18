@@ -15,6 +15,7 @@ export default function AuthPage() {
   const [recoveryCode, setRecoveryCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState("");
+  const [showInfo, setShowInfo] = useState(false);
 
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) window.location.reload(); };
@@ -62,7 +63,7 @@ export default function AuthPage() {
   }
 
   function downloadRecoveryFile(uname: string, code: string) {
-    const text = `=== KARTU AKUN FIKSIWIKI ===\nUsername       : @${uname}\nKode Pemulihan : ${code}\nTanggal Dibuat : ${new Date().toLocaleDateString("id-ID")}\n\nSimpan file ini di perangkat Anda sebagai bukti kepemilikan akun Penilai Arsip.`;
+    const text = `=== KARTU AKUN FIKSIWIKI ===\nUsername       : @${uname}\nKode Pemulihan : ${code}\nTanggal Dibuat : ${new Date().toLocaleDateString("id-ID")}\n\nSimpan file ini di perangkat Anda sebagai bukti kepemilikan akun FiksiWiki.`;
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -141,13 +142,21 @@ export default function AuthPage() {
               <span className="h-px flex-1 bg-[#262626]" />
             </div>
             <button type="button" onClick={() => { setView("fiksiwiki"); setMode("login"); setMsg(""); }} className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left transition-colors">
-              <div>
-                <span className="font-serif text-sm font-semibold text-[#EAE8E3] block">FiksiWiki Account</span>
-                <span className="font-mono text-[10px] text-[#EAE8E3]/45">Penilai Arsip • Tanpa Email</span>
-              </div>
+              <span className="font-serif text-sm font-semibold text-[#EAE8E3]">FiksiWiki Account</span>
               <span className="font-mono text-xs text-[#EAE8E3]/50">→</span>
             </button>
-            <div className="mt-8 text-center">
+            <div className="mt-5">
+              <button type="button" onClick={() => setShowInfo(!showInfo)} className="text-[11px] font-mono text-[#EAE8E3]/45 hover:text-[#EAE8E3] underline underline-offset-4">
+                {showInfo ? "Sembunyikan info metode ▲" : "Perbedaan metode masuk? ▼"}
+              </button>
+              {showInfo && (
+                <div className="mt-3 p-3 border border-[#262626] bg-[#111111] text-[11px] font-mono text-[#EAE8E3]/65 space-y-2 leading-relaxed">
+                  <div><span className="text-[#EAE8E3]">• Google:</span> Jalur utama pengajuan karakter & pengelolaan koin arsip.</div>
+                  <div><span className="text-[#EAE8E3]">• FiksiWiki Account:</span> Akun internal tanpa email untuk partisipasi penilaian kualitas arsip & diskusi komunitas.</div>
+                </div>
+              )}
+            </div>
+            <div className="mt-6 text-center">
               <Link href="/" className="text-xs font-mono text-[#EAE8E3]/50 underline underline-offset-4 hover:text-white">
                 Lanjutkan sebagai Tamu
               </Link>
@@ -196,7 +205,7 @@ export default function AuthPage() {
                 />
               </div>
               <button type="submit" disabled={loading} className="w-full py-3 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono font-bold hover:bg-white transition-colors">
-                {loading ? "Memproses..." : mode === "login" ? "Masuk" : "Buat Akun Penilai"}
+                {loading ? "Memproses..." : mode === "login" ? "Masuk" : "Daftar"}
               </button>
             </form>
           </div>
@@ -205,7 +214,7 @@ export default function AuthPage() {
         {view === "fiksiwiki" && mode === "saved" && (
           <div className="p-4 border border-emerald-500/40 bg-emerald-500/5 space-y-4">
             <div>
-              <span className="font-mono text-[10px] text-emerald-400 uppercase">Akun Penilai Aktif</span>
+              <span className="font-mono text-[10px] text-emerald-400 uppercase">Akun Aktif</span>
               <h2 className="font-serif text-xl font-bold text-[#EAE8E3] mt-0.5">Simpan Kartu Akun ke HP</h2>
               <p className="text-xs text-[#EAE8E3]/70 mt-1">
                 Karena akun ini dibuat tanpa email, simpan kartu di bawah ke memori perangkat Anda.
