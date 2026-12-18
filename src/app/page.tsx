@@ -58,7 +58,7 @@ export default function HomePage() {
     async function loadUserProfile() {
       const { data: { session } } = await supabase!.auth.getSession();
       const user = session?.user;
-      const em = user?.email || user?.user_metadata?.email || ""; const em = getSessionEmail(user); setDbgEmail(em || "NONE"); setFounder(isFounderEmail(em));
+      const em = getSessionEmail(user); setDbgEmail(em || "NONE"); setFounder(isFounderEmail(em));
       if (!user) {
         setProfile(null);
         return;
