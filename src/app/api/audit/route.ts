@@ -61,7 +61,7 @@ export async function POST(req: Request) {
     let lastErr = "";
 
     for (const model of models) {
-      const groqRes = await fetch("https://groq.com", {
+      const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
