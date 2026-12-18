@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
-import { isFounderEmail } from "@/lib/founder";
+import { isFounderEmail, getSessionEmail } from "@/lib/founder";
 import EditableText from "@/components/EditableText";
 
 interface Profile {
@@ -74,7 +74,7 @@ function CharactersContent() {
     if (!sb) { setLoading(false); return; }
     const { data: s } = await sb.auth.getSession();
     const u = s.session?.user;
-    setFounder(isFounderEmail(u?.email));
+    setFounder(isFounderEmail(getSessionEmail(u)));
 
     if (u) {
       const { data: p } = await sb.from("profiles").select("id, username, account_type, coins, is_banned").eq("id", u.id).maybeSingle();
