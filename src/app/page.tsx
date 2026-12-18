@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
+import { isFounderEmail } from "@/lib/founder";
+import EditableText from "@/components/EditableText";
 
 type Lang = "id" | "en";
 
@@ -46,6 +48,7 @@ export default function HomePage() {
   const [toast, setToast] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [profile, setProfile] = useState<{ username: string; account_type: string; coins: number } | null>(null);
+  const [founder, setFounder] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -54,6 +57,7 @@ export default function HomePage() {
     async function loadUserProfile() {
       const { data: { session } } = await supabase!.auth.getSession();
       const user = session?.user;
+      setFounder(isFounderEmail(user?.email));
       if (!user) {
         setProfile(null);
         return;
@@ -146,8 +150,8 @@ export default function HomePage() {
             {profile ? (
               <>
                 <div className="flex flex-col items-start gap-0.5">
-                  <span className="text-[#EAE8E3] font-bold">@{profile.username}</span>
-                  {profile.account_type === "gmail" ? (
+                  <span className="text-[#EAE8E3] font-bold">@{profile.username}{founder && <span className="text-amber-300 ml-1">(Founder)</span>}</span>
+                  {(profile.account_type === "gmail" || profile.account_type === "google") ? (
                     <span className="text-amber-400 text-[10px]">koin: {profile.coins}</span>
                   ) : (
                     <span className="text-emerald-400 text-[10px]">FiksiWiki Account</span>
@@ -171,7 +175,7 @@ export default function HomePage() {
           </div>
 
           <header className="text-center pb-6 border-b border-[#262626]">
-            <p className="font-mono text-[10px] tracking-[0.2em] text-[#EAE8E3]/45 mb-3">{t.kicker}</p>
+            <EditableText textKey={`home_kicker_${lang}`} fallback={t.kicker} as="p" className="font-mono text-[10px] tracking-[0.2em] text-[#EAE8E3]/45 mb-3" />
             <button type="button" onClick={onLogoTap} className="inline-flex items-center justify-center select-none active:scale-95 transition-transform">
               <svg width="150" height="54" viewBox="0 0 150 54" fill="none" aria-label="FvsW">
                 <g transform="skewX(-12) translate(16, 0)">
@@ -181,7 +185,7 @@ export default function HomePage() {
                 </g>
               </svg>
             </button>
-            <p className="mt-4 text-xs sm:text-sm text-[#EAE8E3]/80 leading-relaxed max-w-md mx-auto">{t.desc}</p>
+            <EditableText textKey={`home_desc_${lang}`} fallback={t.desc} as="p" multiline className="mt-4 text-xs sm:text-sm text-[#EAE8E3]/80 leading-relaxed max-w-md mx-auto" />
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-[#EAE8E3]/60">
               <span>{t.by} <strong className="text-[#EAE8E3]">XoxaMetraclov</strong></span>
               <span>•</span>
@@ -218,8 +222,8 @@ export default function HomePage() {
                     <div className="flex items-baseline gap-3 min-w-0">
                       <span className="font-serif italic text-xs text-[#EAE8E3]/45 group-hover:text-[#DC2626] w-5 shrink-0">{item.idx}</span>
                       <div className="min-w-0">
-                        <h2 className="font-serif text-base font-semibold text-[#EAE8E3] group-hover:text-white">{item.title}</h2>
-                        <p className="text-xs text-[#EAE8E3]/60 mt-0.5 truncate">{item.desc}</p>
+                        <EditableText textKey={`home_nav_title_${lang}_${item.idx}`} fallback={item.title} as="h2" className="font-serif text-base font-semibold text-[#EAE8E3] group-hover:text-white" />
+                        <EditableText textKey={`home_nav_desc_${lang}_${item.idx}`} fallback={item.desc} as="p" className="text-xs text-[#EAE8E3]/60 mt-0.5 truncate" />
                       </div>
                     </div>
                     <span className="font-mono text-xs text-[#EAE8E3]/40 group-hover:text-[#EAE8E3] group-hover:translate-x-0.5 transition-all shrink-0">→</span>

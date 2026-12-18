@@ -61,7 +61,7 @@ export default function EditableText({
 
   if (editing) {
     return (
-      <span className="block my-2 p-2.5 border border-amber-500/40 bg-[#111111] space-y-2">
+      <span onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); }} className="block my-2 p-2.5 border border-amber-500/40 bg-[#111111] space-y-2">
         {multiline ? (
           <textarea
             rows={4}
@@ -100,8 +100,8 @@ export default function EditableText({
 
   return (
     <Tag
-      onDoubleClick={() => {
-        if (canEdit) setEditing(true);
+      onDoubleClick={(ev) => {
+        if (canEdit) { ev.preventDefault(); ev.stopPropagation(); setEditing(true); }
       }}
       title={canEdit ? "Ketuk 2x untuk mengedit teks (Founder)" : undefined}
       className={`${className} ${canEdit ? "cursor-pointer select-none" : ""}`}
