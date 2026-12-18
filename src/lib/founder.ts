@@ -1,15 +1,22 @@
 export function getSessionEmail(user: any): string {
   if (!user) return "";
-  return String(
+  const raw =
     user.email ||
     user.user_metadata?.email ||
     user.identities?.[0]?.identity_data?.email ||
-    ""
-  ).trim().toLowerCase();
+    "";
+  return String(raw).replace(/['"]/g, "").trim().toLowerCase();
 }
 
 export function checkFounder(sessionEmail: string, envEmail?: string): boolean {
-  const target = (envEmail || "").trim().toLowerCase();
-  if (!target || !sessionEmail) return false;
-  return sessionEmail.trim().toLowerCase() === target;
+  const target = String(envEmail ?? process.env.NEXT_PUBLIC_FOUNDER_EMAIL ?? "")
+    .replace(/['"]/g, "")
+    .trim()
+    .toLowerCase();
+  const current = String(sessionEmail || "")
+    .replace(/['"]/g, "")
+    .trim()
+    .toLowerCase();
+  if (!target || !current) return false;
+  return current === target;
 }

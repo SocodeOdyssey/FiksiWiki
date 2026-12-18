@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
-import { checkFounder, getSessionEmail } from "@/lib/founder";
+import { isFounderUser } from "@/lib/founder";
 
 interface EditableTextProps {
   textKey: string;
@@ -41,8 +41,12 @@ export default function EditableText({
       });
 
     sb.auth.getSession().then(({ data }) => {
-      const u = data.session?.user; setCanEdit(Boolean(u && (u.email || u.user_metadata?.email || "").toLowerCase().trim() === (process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "").toLowerCase().trim()));
+      setCanEdit(isFounderUser(data.session?.user));
     });
+    const { data: { subscription } } = sb.auth.onAuthStateChange((_ev, session) => {
+      setCanEdit(isFounderUser(session?.user));
+    });
+    return () => subscription.unsubscribe();
   }, [textKey]);
 
   async function handleSave() {

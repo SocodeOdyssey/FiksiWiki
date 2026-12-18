@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
-import { checkFounder, getSessionEmail } from "@/lib/founder";
+import { isFounderUser } from "@/lib/founder";
 import EditableText from "@/components/EditableText";
 
 type Lang = "id" | "en";
@@ -57,7 +57,7 @@ export default function HomePage() {
     async function loadUserProfile() {
       const { data: { session } } = await supabase!.auth.getSession();
       const user = session?.user;
-      const em = getSessionEmail(user); setFounder(Boolean(user && (user.email || user.user_metadata?.email || "").toLowerCase().trim() === (process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "").toLowerCase().trim()));
+      setFounder(isFounderUser(user));
       if (!user) {
         setProfile(null);
         return;
