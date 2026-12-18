@@ -57,7 +57,7 @@ export default function HomePage() {
     async function loadUserProfile() {
       const { data: { session } } = await supabase!.auth.getSession();
       const user = session?.user;
-      setFounder(isFounderEmail(user?.email));
+      const em = user?.email || user?.user_metadata?.email || ""; setFounder(isFounderEmail(em));
       if (!user) {
         setProfile(null);
         return;
@@ -237,7 +237,7 @@ export default function HomePage() {
         <footer className="mt-12 pt-4 border-t border-[#262626] text-center font-mono text-[11px] text-[#EAE8E3]/50 space-y-1">
           <p>v0.1 — VS-AFOCS Narrative System</p>
           <p>© 2026 FiksiWiki. All rights reserved.</p>
-              <p className="text-[9px] text-amber-500/70">env: {process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "KOSONG"}</p>
+              <p className="text-[9px] text-amber-500/70">env: {process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "KOSONG"} | login: {profile ? "AKTIF" : "BELUM"}</p>
         </footer>
       </div>
     </main>
