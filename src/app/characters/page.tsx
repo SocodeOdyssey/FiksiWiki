@@ -231,6 +231,7 @@ function CharactersContent() {
     await sb.from("profiles").update({ is_banned: !currentBan }).eq("id", userId);
     await loadData();
   }
+            <div className="space-y-4">
             {filtered.map((c) => {
               const isOpen = openId === c.id;
               const myV = votes[c.id] || 0;
