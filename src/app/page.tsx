@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
-import { isFounderEmail } from "@/lib/founder";
+import { isFounderEmail, getSessionEmail } from "@/lib/founder";
 import EditableText from "@/components/EditableText";
 
 type Lang = "id" | "en";
@@ -49,6 +49,7 @@ export default function HomePage() {
   const [query, setQuery] = useState("");
   const [profile, setProfile] = useState<{ username: string; account_type: string; coins: number } | null>(null);
   const [founder, setFounder] = useState(false);
+  const [dbgEmail, setDbgEmail] = useState("");
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -57,7 +58,7 @@ export default function HomePage() {
     async function loadUserProfile() {
       const { data: { session } } = await supabase!.auth.getSession();
       const user = session?.user;
-      const em = user?.email || user?.user_metadata?.email || ""; setFounder(isFounderEmail(em));
+      const em = user?.email || user?.user_metadata?.email || ""; const em = getSessionEmail(user); setDbgEmail(em || "NONE"); setFounder(isFounderEmail(em));
       if (!user) {
         setProfile(null);
         return;
@@ -237,7 +238,7 @@ export default function HomePage() {
         <footer className="mt-12 pt-4 border-t border-[#262626] text-center font-mono text-[11px] text-[#EAE8E3]/50 space-y-1">
           <p>v0.1 — VS-AFOCS Narrative System</p>
           <p>© 2026 FiksiWiki. All rights reserved.</p>
-              <p className="text-[9px] text-amber-500/70">env: {process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "KOSONG"} | login: {profile ? "AKTIF" : "BELUM"}</p>
+              <p className="text-[9px] text-amber-500/70">env: {process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "KOSONG"} | login: {dbgEmail}</p>
         </footer>
       </div>
     </main>
