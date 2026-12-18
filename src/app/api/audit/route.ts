@@ -68,7 +68,9 @@ export async function POST(req: Request) {
     });
 
     if (!groqRes.ok) {
-      return NextResponse.json({ error: 'Server AI sedang sibuk, coba beberapa saat lagi.' }, { status: 503 });
+      const errDetail = await groqRes.text();
+      return NextResponse.json({ error: `Groq HTTP ${groqRes.status}: ${errDetail.slice(0, 200)}` }, { status: 503 });
+    }, { status: 503 });
     }
 
     const data = await groqRes.json();
