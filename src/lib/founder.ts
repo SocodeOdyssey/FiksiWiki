@@ -1,5 +1,3 @@
-const FOUNDER_ADDR = (process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "").trim().toLowerCase();
-
 export function getSessionEmail(user: any): string {
   if (!user) return "";
   return String(
@@ -10,7 +8,8 @@ export function getSessionEmail(user: any): string {
   ).trim().toLowerCase();
 }
 
-export function isFounderEmail(email?: string | null): boolean {
-  if (!FOUNDER_ADDR || !email) return false;
-  return email.trim().toLowerCase() === FOUNDER_ADDR;
+export function checkFounder(sessionEmail: string, envEmail?: string): boolean {
+  const target = (envEmail || "").trim().toLowerCase();
+  if (!target || !sessionEmail) return false;
+  return sessionEmail.trim().toLowerCase() === target;
 }
