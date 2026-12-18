@@ -1,72 +1,50 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
 
 export default function AuthPage() {
   const router = useRouter();
+  const blockRedirect = useRef(false);
   const [view, setView] = useState<"main" | "fiksiwiki">("main");
-  const [mode, setMode] = useState<"login" | "register" | "forgot" | "reset">("login");
+  const [mode, setMode] = useState<"login" | "register" | "saved">("login");
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [recoveryCode, setRecoveryCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    const handlePageShow = (e: PageTransitionEvent) => {
-      if (e.persisted) window.location.reload();
-    };
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") setLoading(false);
-    };
-
-    window.addEventListener("pageshow", handlePageShow);
-    document.addEventListener("visibilitychange", handleVisibility);
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) window.location.reload(); };
+    const onVis = () => { if (document.visibilityState === "visible") setLoading(false); };
+    window.addEventListener("pageshow", onShow);
+    document.addEventListener("visibilitychange", onVis);
 
     const supabase = getSupabase();
-    if (!supabase) {
-      return () => {
-        window.removeEventListener("pageshow", handlePageShow);
-        document.removeEventListener("visibilitychange", handleVisibility);
-      };
-    }
+    if (!supabase) return () => {
+      window.removeEventListener("pageshow", onShow);
+      document.removeEventListener("visibilitychange", onVis);
+    };
 
     const q = new URLSearchParams(window.location.search);
-    const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const isRecovery = q.get("type") === "recovery" || h.get("type") === "recovery";
-    const err = q.get("error_description") || h.get("error_description") || q.get("error") || h.get("error");
+    const err = q.get("error_description") || q.get("error");
+    if (err) { setMsg(`Gagal: ${decodeURIComponent(err.replace(/\+/g, " "))}`); setLoading(false); }
 
-    if (err) {
-      setMsg(`Gagal: ${decodeURIComponent(err.replace(/\+/g, " "))}`);
-      setLoading(false);
-    }
-
-    if (isRecovery) {
-      setView("fiksiwiki");
-      setMode("reset");
-    } else {
-      supabase.auth.getSession().then(({ data, error }) => {
-        if (error) setMsg(`Session error: ${error.message}`);
-        else if (data.session) router.replace("/");
-      });
-    }
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session && !blockRedirect.current) router.replace("/");
+    });
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY") {
-        setView("fiksiwiki");
-        setMode("reset");
-        setMsg("Silakan masukkan kata sandi baru Anda.");
-      } else if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session && !isRecovery) {
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session && !blockRedirect.current) {
         router.replace("/");
       }
     });
 
     return () => {
-      window.removeEventListener("pageshow", handlePageShow);
-      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("pageshow", onShow);
+      document.removeEventListener("visibilitychange", onVis);
       sub.subscription.unsubscribe();
     };
   }, [router]);
@@ -80,48 +58,52 @@ export default function AuthPage() {
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth` },
     });
-    if (error) {
-      setMsg(error.message);
-      setLoading(false);
-    }
+    if (error) { setMsg(error.message); setLoading(false); }
+  }
+
+  function downloadRecoveryFile(uname: string, code: string) {
+    const text = `=== KARTU AKUN FIKSIWIKI ===\nUsername       : @${uname}\nKode Pemulihan : ${code}\nTanggal Dibuat : ${new Date().toLocaleDateString("id-ID")}\n\nSimpan file ini di perangkat Anda sebagai bukti kepemilikan akun Penilai Arsip.`;
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `FiksiWiki-Akun-${uname}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   async function handleFiksiWikiAuth(e: React.FormEvent) {
     e.preventDefault();
     const supabase = getSupabase();
     if (!supabase) return setMsg("Konfigurasi Supabase belum aktif.");
+
+    const cleanUser = username.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+    if (cleanUser.length < 3) {
+      return setMsg("Username minimal 3 karakter (huruf, angka, atau garis bawah _).");
+    }
+
     setLoading(true);
     setMsg("");
+    const internalEmail = `${cleanUser}@fiksiwiki.local`;
 
     if (mode === "register") {
-      const { data, error } = await supabase.auth.signUp({
-        email,
+      const code = `FW-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+      blockRedirect.current = true;
+      const { error } = await supabase.auth.signUp({
+        email: internalEmail,
         password,
-        options: { data: { username: username.trim() } },
+        options: { data: { username: cleanUser, recovery_code: code } },
       });
-      if (error) setMsg(error.message);
-      else if (data?.session) {
-        router.replace("/");
+      if (error) {
+        blockRedirect.current = false;
+        setMsg(error.message.includes("already registered") ? "Username sudah dipakai, pilih username lain." : error.message);
       } else {
-        setMode("login");
-        setMsg("Lakukan verifikasi di inbox email untuk mengonfirmasi akunmu...");
-      }
-    } else if (mode === "forgot") {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth?type=recovery`,
-      });
-      if (error) setMsg(error.message);
-      else setMsg("Tautan pemulihan telah dikirim ke email Anda. Periksa kotak masuk atau folder spam.");
-    } else if (mode === "reset") {
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) setMsg(error.message);
-      else {
-        setMsg("Kata sandi berhasil diperbarui. Mengalihkan...");
-        setTimeout(() => router.replace("/"), 1000);
+        setRecoveryCode(code);
+        setMode("saved");
       }
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setMsg(error.message);
+      const { error } = await supabase.auth.signInWithPassword({ email: internalEmail, password });
+      if (error) setMsg("Username atau kata sandi salah.");
       else router.replace("/");
     }
     setLoading(false);
@@ -134,7 +116,7 @@ export default function AuthPage() {
           {view === "main" ? (
             <Link href="/" className="hover:text-white">← Kembali</Link>
           ) : (
-            <button type="button" onClick={() => { setView("main"); setMode("login"); setMsg(""); setLoading(false); }} className="hover:text-white">
+            <button type="button" onClick={() => { blockRedirect.current = false; setView("main"); setMode("login"); setMsg(""); }} className="hover:text-white">
               ← Pilih metode
             </button>
           )}
@@ -150,31 +132,21 @@ export default function AuthPage() {
         {view === "main" && (
           <div>
             <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-6">Masuk ke Arsip</h1>
-
-            <button
-              type="button"
-              onClick={handleGoogleOAuth}
-              disabled={loading}
-              className="w-full py-3.5 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white transition-colors"
-            >
+            <button type="button" onClick={handleGoogleOAuth} disabled={loading} className="w-full py-3.5 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white transition-colors">
               {loading ? "Menghubungkan..." : "Lanjutkan dengan Google"}
             </button>
-
             <div className="my-5 flex items-center gap-3 text-[11px] font-mono text-[#EAE8E3]/35">
               <span className="h-px flex-1 bg-[#262626]" />
               <span>ATAU</span>
               <span className="h-px flex-1 bg-[#262626]" />
             </div>
-
-            <button
-              type="button"
-              onClick={() => { setView("fiksiwiki"); setMode("login"); setMsg(""); }}
-              className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left transition-colors"
-            >
-              <span className="font-serif text-sm font-semibold text-[#EAE8E3]">FiksiWiki Account</span>
+            <button type="button" onClick={() => { setView("fiksiwiki"); setMode("login"); setMsg(""); }} className="w-full p-4 border border-[#262626] bg-[#111111] hover:border-[#525252] flex items-center justify-between text-left transition-colors">
+              <div>
+                <span className="font-serif text-sm font-semibold text-[#EAE8E3] block">FiksiWiki Account</span>
+                <span className="font-mono text-[10px] text-[#EAE8E3]/45">Penilai Arsip • Tanpa Email</span>
+              </div>
               <span className="font-mono text-xs text-[#EAE8E3]/50">→</span>
             </button>
-
             <div className="mt-8 text-center">
               <Link href="/" className="text-xs font-mono text-[#EAE8E3]/50 underline underline-offset-4 hover:text-white">
                 Lanjutkan sebagai Tamu
@@ -183,74 +155,77 @@ export default function AuthPage() {
           </div>
         )}
 
-        {view === "fiksiwiki" && (
+        {view === "fiksiwiki" && mode !== "saved" && (
           <div>
-            <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-5">
-              {mode === "forgot" ? "Pulihkan Akun" : mode === "reset" ? "Kata Sandi Baru" : "FiksiWiki Account"}
-            </h1>
-
-            {(mode === "login" || mode === "register") && (
-              <div className="flex gap-5 border-b border-[#262626] mb-5 text-xs font-mono">
-                <button type="button" onClick={() => { setMode("login"); setMsg(""); }} className={mode === "login" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}>
-                  Masuk
-                </button>
-                <button type="button" onClick={() => { setMode("register"); setMsg(""); }} className={mode === "register" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}>
-                  Daftar
-                </button>
-              </div>
-            )}
+            <h1 className="font-serif text-2xl font-bold text-[#EAE8E3] mb-5">FiksiWiki Account</h1>
+            <div className="flex gap-5 border-b border-[#262626] mb-5 text-xs font-mono">
+              <button type="button" onClick={() => { setMode("login"); setMsg(""); }} className={mode === "login" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}>
+                Masuk
+              </button>
+              <button type="button" onClick={() => { setMode("register"); setMsg(""); }} className={mode === "register" ? "pb-2 border-b-2 border-[#EAE8E3] text-white" : "pb-2 text-[#EAE8E3]/45"}>
+                Daftar Baru
+              </button>
+            </div>
 
             <form onSubmit={handleFiksiWikiAuth} className="space-y-3.5 text-xs">
-              {mode === "register" && (
-                <div>
-                  <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Username</label>
-                  <input type="text" required value={username} onChange={(e) => setUsername(e.target.value)} className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]" />
-                </div>
-              )}
-
-              {mode !== "reset" && (
-                <div>
-                  <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Email</label>
-                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]" />
-                </div>
-              )}
-
-              {mode !== "forgot" && (
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block font-mono text-[11px] text-[#EAE8E3]/55">
-                      {mode === "reset" ? "Kata Sandi Baru" : "Kata Sandi"}
-                    </label>
-                    {mode === "login" && (
-                      <button type="button" onClick={() => { setMode("forgot"); setMsg(""); }} className="font-mono text-[10px] text-[#EAE8E3]/55 underline underline-offset-4 hover:text-white">
-                        Lupa kata sandi?
-                      </button>
-                    )}
-                  </div>
-                  <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]" />
-                </div>
-              )}
-
+              <div>
+                <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Username</label>
+                <input
+                  type="text"
+                  name="username"
+                  autoComplete="username"
+                  required
+                  placeholder="contoh: penilai_arsip"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[11px] text-[#EAE8E3]/55 mb-1">Kata Sandi</label>
+                <input
+                  type="password"
+                  name="password"
+                  autoComplete={mode === "register" ? "new-password" : "current-password"}
+                  required
+                  minLength={6}
+                  placeholder="Minimal 6 karakter"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"
+                />
+              </div>
               <button type="submit" disabled={loading} className="w-full py-3 px-4 bg-[#EAE8E3] text-[#0A0A0A] font-mono font-bold hover:bg-white transition-colors">
-                {loading
-                  ? "Memproses..."
-                  : mode === "login"
-                  ? "Masuk"
-                  : mode === "register"
-                  ? "Daftar"
-                  : mode === "forgot"
-                  ? "Kirim Tautan Pemulihan"
-                  : "Simpan Kata Sandi Baru"}
+                {loading ? "Memproses..." : mode === "login" ? "Masuk" : "Buat Akun Penilai"}
               </button>
-
-              {(mode === "forgot" || mode === "reset") && (
-                <div className="pt-2 text-center">
-                  <button type="button" onClick={() => { setMode("login"); setMsg(""); }} className="font-mono text-[11px] text-[#EAE8E3]/55 underline underline-offset-4 hover:text-white">
-                    Kembali ke halaman Masuk
-                  </button>
-                </div>
-              )}
             </form>
+          </div>
+        )}
+
+        {view === "fiksiwiki" && mode === "saved" && (
+          <div className="p-4 border border-emerald-500/40 bg-emerald-500/5 space-y-4">
+            <div>
+              <span className="font-mono text-[10px] text-emerald-400 uppercase">Akun Penilai Aktif</span>
+              <h2 className="font-serif text-xl font-bold text-[#EAE8E3] mt-0.5">Simpan Kartu Akun ke HP</h2>
+              <p className="text-xs text-[#EAE8E3]/70 mt-1">
+                Karena akun ini dibuat tanpa email, simpan kartu di bawah ke memori perangkat Anda.
+              </p>
+            </div>
+            <div className="p-3 bg-[#0A0A0A] border border-[#262626] font-mono text-xs space-y-1.5">
+              <div><span className="text-[#EAE8E3]/45">Username:</span> @{username.trim().toLowerCase().replace(/[^a-z0-9_]/g, "")}</div>
+              <div><span className="text-[#EAE8E3]/45">Kode Pemulihan:</span> <span className="text-amber-300 font-bold">{recoveryCode}</span></div>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 text-xs font-mono">
+              <button type="button" onClick={() => navigator.clipboard.writeText(recoveryCode)} className="py-2.5 px-3 border border-[#333333] bg-[#111111] hover:border-white">
+                Salin Kode
+              </button>
+              <button type="button" onClick={() => downloadRecoveryFile(username.trim().toLowerCase().replace(/[^a-z0-9_]/g, ""), recoveryCode)} className="py-2.5 px-3 border border-[#333333] bg-[#111111] hover:border-white">
+                Simpan .TXT
+              </button>
+            </div>
+            <button type="button" onClick={() => { blockRedirect.current = false; router.replace("/"); }} className="w-full py-3 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white">
+              Masuk ke Beranda →
+            </button>
           </div>
         )}
       </div>
