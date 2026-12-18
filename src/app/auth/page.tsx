@@ -184,7 +184,7 @@ export default function AuthPage() {
                   name="username"
                   autoComplete="username"
                   required
-                  placeholder="contoh: penilai_arsip"
+                  placeholder="contoh: pengembara_01"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className="w-full bg-[#111111] border border-[#262626] px-3 py-2.5 text-[#EAE8E3] focus:outline-none focus:border-[#525252]"

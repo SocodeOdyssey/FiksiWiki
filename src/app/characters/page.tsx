@@ -8,7 +8,7 @@ import { getSupabase } from "@/lib/supabase";
 interface Profile {
   id: string;
   username: string;
-  account_type: "gmail" | "fiksiwiki";
+  account_type: "google" | "gmail" | "fiksiwiki";
   coins: number;
 }
 
@@ -65,7 +65,18 @@ function CharactersContent() {
 
     if (u) {
       const { data: p } = await sb.from("profiles").select("id, username, account_type, coins").eq("id", u.id).maybeSingle();
-      if (p) setProfile(p as Profile);
+      if (p) {
+        setProfile(p as Profile);
+      } else {
+        const prov = u.app_metadata?.provider || "email";
+        const uname = u.user_metadata?.username || u.user_metadata?.full_name || u.email?.split("@")[0] || "pengaju";
+        setProfile({
+          id: u.id,
+          username: uname,
+          account_type: prov === "google" ? "google" : "fiksiwiki",
+          coins: prov === "google" ? 3 : 0,
+        });
+      }
       const { data: v } = await sb.from("character_votes").select("character_id, vote_value").eq("voter_id", u.id);
       if (v) {
         const m: Record<string, number> = {};
@@ -167,7 +178,7 @@ function CharactersContent() {
           <Link href="/" className="hover:text-white">← Beranda</Link>
           <span>I. CHARACTER ARCHIVE</span>
           {profile ? (
-            <span className="text-[#EAE8E3]">@{profile.username} {profile.account_type === "gmail" ? `(${profile.coins} Koin)` : "(Penilai)"}</span>
+            <span className="text-[#EAE8E3]">@{profile.username} {(profile.account_type === "google" || profile.account_type === "gmail") ? `(${profile.coins} Koin)` : ""}</span>
           ) : (
             <Link href="/auth" className="underline hover:text-white">Masuk</Link>
           )}
@@ -178,7 +189,7 @@ function CharactersContent() {
             <h1 className="font-serif text-2xl font-bold">Arsip Karakter</h1>
             <p className="text-xs font-mono text-[#EAE8E3]/55 mt-1">Audit bukti otomatis VS-AFOCS & validasi peer-review komunitas.</p>
           </div>
-          {profile?.account_type === "gmail" && (
+          {(profile?.account_type === "google" || profile?.account_type === "gmail") && (
             <button type="button" onClick={() => { setShowForm(!showForm); setAlertBox(null); }} className="px-4 py-2.5 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white">
               {showForm ? "✕ Tutup Form" : "+ Ajukan Karakter"}
             </button>
@@ -193,7 +204,7 @@ function CharactersContent() {
 
         {profile?.account_type === "fiksiwiki" && (
           <div className="mb-5 p-3 border border-blue-500/30 bg-blue-500/5 font-mono text-[11px] text-blue-200/80">
-            Mode Penilai Arsip: Klik ▲ / ▼ pada kartu karakter. Skor ≥ +5 otomatis mengesahkan status Tervalidasi Komunitas.
+            Gunakan tombol ▲ / ▼ pada kartu karakter untuk memberikan penilaian kualitas profil.
           </div>
         )}
 
@@ -204,7 +215,7 @@ function CharactersContent() {
           </div>
         )}
 
-        {showForm && profile?.account_type === "gmail" && (
+        {showForm && (profile?.account_type === "google" || profile?.account_type === "gmail") && (
           <form onSubmit={onSubmit} className="mb-8 p-4 border border-[#333333] bg-[#111111] space-y-3 text-xs">
             <div className="flex justify-between border-b border-[#262626] pb-2">
               <span className="font-serif font-bold text-sm">Form Pengajuan Karakter</span>

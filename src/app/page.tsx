@@ -150,7 +150,7 @@ export default function HomePage() {
                   {profile.account_type === "gmail" ? (
                     <span className="text-amber-400 text-[10px]">koin: {profile.coins}</span>
                   ) : (
-                    <span className="text-emerald-400 text-[10px]">Penilai Arsip</span>
+                    <span className="text-emerald-400 text-[10px]">FiksiWiki Account</span>
                   )}
                 </div>
                 <button type="button" onClick={handleLogout} className="text-[#EAE8E3]/55 underline underline-offset-4 hover:text-white">Keluar</button>
