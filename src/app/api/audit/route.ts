@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     }
 
     // 2. AUDIT KONTEKS DENGAN GROQ API
-    const groqRes = await fetch('https://groq.com', {
+    const groqRes = await fetch('https://https://groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
