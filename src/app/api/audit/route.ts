@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     }
 
     // 2. AUDIT KONTEKS DENGAN GROQ API
-    const groqRes = await fetch('https://https://groq.com/openai/v1/chat/completions', {
+    const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
@@ -72,10 +72,11 @@ export async function POST(req: Request) {
     }
 
     const data = await groqRes.json();
-    const hasilAudit = JSON.parse(data.choices[0].message.content);
+    const rawText = data.choices[0].message.content.replace(/```json|```/g, "").trim();
+    const hasilAudit = JSON.parse(rawText);
 
     return NextResponse.json(hasilAudit);
   } catch (error) {
-    return NextResponse.json({ error: 'Terjadi kesalahan saat memproses audit draf.' }, { status: 500 });
+    return NextResponse.json({ error: `Audit error: ${error instanceof Error ? error.message : String(error)}` }, { status: 500 });
   }
 }
