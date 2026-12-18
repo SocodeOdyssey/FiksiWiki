@@ -20,3 +20,7 @@ export function checkFounder(sessionEmail: string, envEmail?: string): boolean {
   if (!target || !current) return false;
   return current === target;
 }
+
+export function isFounderUser(user: any): boolean {
+  return checkFounder(getSessionEmail(user));
+}
