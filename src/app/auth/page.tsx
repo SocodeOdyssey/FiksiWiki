@@ -94,15 +94,17 @@ export default function AuthPage() {
     setMsg("");
 
     if (mode === "register") {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: { data: { username: username.trim() } },
       });
       if (error) setMsg(error.message);
-      else {
-        setMsg("Akun dibuat. Mengalihkan...");
-        setTimeout(() => router.replace("/"), 800);
+      else if (data?.session) {
+        router.replace("/");
+      } else {
+        setMode("login");
+        setMsg("Lakukan verifikasi di inbox email untuk mengonfirmasi akunmu...");
       }
     } else if (mode === "forgot") {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
