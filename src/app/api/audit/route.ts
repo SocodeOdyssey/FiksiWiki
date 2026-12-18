@@ -49,30 +49,45 @@ export async function POST(req: Request) {
       });
     }
 
-    // 2. AUDIT KONTEKS DENGAN GROQ API
-    const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
-        temperature: 0.1,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: `Audit draf karakter berikut:\n${JSON.stringify(body, null, 2)}` }
-        ]
-      })
-    });
+    // 2. AUDIT KONTEKS DENGAN GROQ API (Auto-fallback model aktif)
+    const models = [
+      "llama-3.1-8b-instant",
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b",
+      "qwen/qwen3-32b"
+    ];
 
-    if (!groqRes.ok) {
-      const errDetail = await groqRes.text();
-      return NextResponse.json({ error: `Groq HTTP ${groqRes.status}: ${errDetail.slice(0, 200)}` }, { status: 503 });
+    let data: any = null;
+    let lastErr = "";
+
+    for (const model of models) {
+      const groqRes = await fetch("https://groq.com", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.1,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: `Audit draf karakter berikut:\n${JSON.stringify(body, null, 2)}` }
+          ]
+        })
+      });
+
+      if (groqRes.ok) {
+        data = await groqRes.json();
+        break;
+      }
+      lastErr = `[${model}] HTTP ${groqRes.status}: ${await groqRes.text()}`;
     }
 
-    const data = await groqRes.json();
+    if (!data) {
+      return NextResponse.json({ error: lastErr.slice(0, 220) }, { status: 503 });
+    }
     const rawText = data.choices[0].message.content.replace(/```json|```/g, "").trim();
     const hasilAudit = JSON.parse(rawText);
 
