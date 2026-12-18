@@ -337,6 +337,22 @@ export default function ForumPage() {
                       {checkAuthorIsFounder(t.author_email) && (
                         <span className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px]">
                           Founder
+                        </span>
+                      )}
+                      <span>•</span>
+                      <span>
+                        {new Date(t.created_at).toLocaleDateString("id-ID", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
           <div className="flex flex-col h-[calc(100vh-7rem)]">
             <div className="border-b border-zinc-800 pb-3 mb-3 flex items-start justify-between gap-2">
               <div>
@@ -460,8 +476,10 @@ export default function ForumPage() {
               </div>
             )}
           </div>
+        </div>
         )}
       </div>
+
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
           <form
