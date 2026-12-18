@@ -74,7 +74,7 @@ function CharactersContent() {
     if (!sb) { setLoading(false); return; }
     const { data: s } = await sb.auth.getSession();
     const u = s.session?.user;
-    setFounder(checkFounder(getSessionEmail(u), process.env.NEXT_PUBLIC_FOUNDER_EMAIL));
+    setFounder(Boolean(u && (u.email || u.user_metadata?.email || "").toLowerCase().trim() === (process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "").toLowerCase().trim()));
 
     if (u) {
       const { data: p } = await sb.from("profiles").select("id, username, account_type, coins, is_banned").eq("id", u.id).maybeSingle();

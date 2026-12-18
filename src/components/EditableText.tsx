@@ -41,7 +41,7 @@ export default function EditableText({
       });
 
     sb.auth.getSession().then(({ data }) => {
-      setCanEdit(checkFounder(getSessionEmail(data.session?.user), process.env.NEXT_PUBLIC_FOUNDER_EMAIL));
+      const u = data.session?.user; setCanEdit(Boolean(u && (u.email || u.user_metadata?.email || "").toLowerCase().trim() === (process.env.NEXT_PUBLIC_FOUNDER_EMAIL || "").toLowerCase().trim()));
     });
   }, [textKey]);
 
