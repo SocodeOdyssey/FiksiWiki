@@ -231,6 +231,109 @@ function CharactersContent() {
     await sb.from("profiles").update({ is_banned: !currentBan }).eq("id", userId);
     await loadData();
   }
+
+  const canSubmit = Boolean(profile && !profile.is_banned && (profile.account_type === "google" || profile.account_type === "gmail" || founder));
+  const canVote = Boolean(profile && !profile.is_banned && (profile.account_type === "fiksiwiki" || founder));
+
+  return (
+    <main style={{ colorScheme: "dark" }} className="min-h-screen bg-[#0A0A0A] text-[#EAE8E3] px-5 py-8">
+      <div className="w-full max-w-2xl mx-auto">
+        <nav className="mb-8 flex items-center justify-between text-xs font-mono text-[#EAE8E3]/55 border-b border-[#262626] pb-3">
+          <Link href="/" className="hover:text-white">← Beranda</Link>
+          <span>I. CHARACTER ARCHIVE</span>
+          {profile ? (
+            <span className="text-[#EAE8E3]">
+              @{profile.username}{founder && <span className="text-amber-300 font-bold">(Founder)</span>}{" "}
+              {(profile.account_type === "google" || profile.account_type === "gmail") ? `(${profile.coins} Koin)` : ""}
+            </span>
+          ) : (
+            <Link href="/auth" className="underline hover:text-white">Masuk</Link>
+          )}
+        </nav>
+
+        <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <EditableText textKey="char_page_title" fallback="Arsip Karakter" as="h1" className="font-serif text-2xl font-bold" />
+            <EditableText textKey="char_page_sub" fallback="Audit bukti otomatis VS-AFOCS & validasi peer-review komunitas." as="p" className="text-xs font-mono text-[#EAE8E3]/55 mt-1" />
+          </div>
+          {canSubmit && (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => { setFounderInstant(false); setShowForm(!showForm); setAlertBox(null); }} className="px-4 py-2.5 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white">
+                {showForm && !founderInstant ? "✕ Tutup" : "+ Ajukan Karakter"}
+              </button>
+              {founder && (
+                <button type="button" onClick={() => { setFounderInstant(true); setShowForm(!showForm); setAlertBox(null); }} className="px-4 py-2.5 border border-amber-400/50 bg-amber-500/15 text-amber-200 font-mono text-xs font-bold hover:bg-amber-500/25">
+                  {showForm && founderInstant ? "✕ Tutup" : "★ Buat Profil (Founder)"}
+                </button>
+              )}
+            </div>
+          )}
+        </header>
+
+        {alertBox && (
+          <div className={`mb-6 p-4 border font-mono text-xs ${alertBox.ok ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200" : "border-red-500/40 bg-red-500/10 text-red-200"}`}>
+            <p className="font-bold mb-2">{alertBox.title}</p>
+            <ul className="list-disc pl-4 space-y-1 text-[11px]">{alertBox.list.map((t, i) => <li key={i}>{t}</li>)}</ul>
+          </div>
+        )}
+
+        {showForm && canSubmit && (
+          <form onSubmit={onSubmit} className="mb-8 p-4 border border-[#333333] bg-[#111111] space-y-3 text-xs">
+            <div className="flex justify-between border-b border-[#262626] pb-2">
+              <span className="font-serif font-bold text-sm">{founderInstant ? "★ Buat Profil Karakter Resmi (Tanpa Koin)" : "Form Pengajuan Karakter"}</span>
+              {!founderInstant && <span className="font-mono text-[11px] text-amber-300">Biaya: {COST_MAP[form.category]} Koin</span>}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" required placeholder="Nama Karakter *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
+              <input type="text" required placeholder="Asal Verse / Seri *" value={form.verse_name} onChange={(e) => setForm({ ...form, verse_name: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as CharacterItem["category"] })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2">
+                <option value="OC">OC (3 Koin)</option>
+                <option value="Story">Story (2 Koin)</option>
+                <option value="Non-Story">Non-Story (2 Koin)</option>
+                <option value="Populer">Populer (1 Koin)</option>
+                <option value="Parodi">Parodi (1 Koin)</option>
+              </select>
+              <input type="text" required placeholder="Klaim Tier (Contoh: Tier 6²o (U)) *" value={form.claimed_tier} onChange={(e) => setForm({ ...form, claimed_tier: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
+            </div>
+            {founderInstant && (
+              <input type="text" placeholder="Tier Final Resmi VS-AFOCS (Opsional)" value={form.final_tier} onChange={(e) => setForm({ ...form, final_tier: e.target.value })} className="w-full bg-[#0A0A0A] border border-amber-500/40 px-3 py-2 text-amber-200" />
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" required placeholder="DFNS *" value={form.dfns} onChange={(e) => setForm({ ...form, dfns: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
+              <input type="text" required placeholder="DMG *" value={form.dmg} onChange={(e) => setForm({ ...form, dmg: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
+              <input type="text" required placeholder="Speed (S) *" value={form.speed} onChange={(e) => setForm({ ...form, speed: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
+            </div>
+            <textarea required rows={2} placeholder="Deskripsi Ringkas *" value={form.deskripsi} onChange={(e) => setForm({ ...form, deskripsi: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <textarea rows={2} placeholder="Abilities: Fisik" value={form.abilities_fisik} onChange={(e) => setForm({ ...form, abilities_fisik: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
+              <textarea rows={2} placeholder="Abilities: Elemen" value={form.abilities_elemen} onChange={(e) => setForm({ ...form, abilities_elemen: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
+              <textarea rows={2} placeholder="Abilities: Hax & Syarat (o)" value={form.abilities_hax} onChange={(e) => setForm({ ...form, abilities_hax: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
+            </div>
+            <textarea required rows={3} placeholder="Bukti / Feats Eksplisit (1 baris = 1 bukti) *" value={form.bukti_teks} onChange={(e) => setForm({ ...form, bukti_teks: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
+            <button type="submit" disabled={busy} className="w-full py-3 bg-[#EAE8E3] text-[#0A0A0A] font-mono font-bold hover:bg-white">
+              {busy ? "Memproses..." : founderInstant ? "Terbitkan Profil Resmi" : `Audit & Terbitkan (-${COST_MAP[form.category]} Koin)`}
+            </button>
+          </form>
+        )}
+
+        <div className="mb-5 space-y-3">
+          <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama karakter, verse, atau tier..." className="w-full bg-[#111111] border border-[#262626] px-3.5 py-2.5 text-xs font-mono" />
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => (
+              <button key={cat} type="button" onClick={() => setCatFilter(cat)} className={`px-3 py-1.5 text-[11px] font-mono border ${catFilter === cat ? "bg-[#EAE8E3] text-[#0A0A0A] border-[#EAE8E3] font-bold" : "bg-[#111111] text-[#EAE8E3]/65 border-[#262626]"}`}>
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {loading ? (
+          <p className="py-12 text-center font-mono text-xs text-[#EAE8E3]/50">Memuat arsip...</p>
+        ) : filtered.length === 0 ? (
+          <div className="py-12 text-center border border-[#262626] bg-[#111111] font-mono text-xs text-[#EAE8E3]/50">Belum ada karakter yang sesuai filter.</div>
+        ) : (
             <div className="space-y-4">
             {filtered.map((c) => {
               const isOpen = openId === c.id;
