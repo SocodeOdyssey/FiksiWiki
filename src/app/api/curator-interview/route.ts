@@ -26,7 +26,7 @@ TUGAS UTAMA ANDA:
 ATURAN DIALOG WAWANCARA:
 - Jangan pernah membocorkan perkiraan Tier atau menyuapi jawaban jadi kepada pengaju.
 - Ajukan 2 hingga 3 pertanyaan Sokratik yang tajam, ramah, dan fokus hanya pada poin dari # Standar atau # Untuk Duel (atau celah bukti/plothole) yang belum jelas di form maupun jawaban sebelumnya.
-- Jika pengaju sudah menjawab semua poin secara konsisten, bebas metrik, dan tanpa plothole, setel "is_complete": true. Jika masih ada celah atau pelanggaran aturan, setel "is_complete": false.
+- Jika pengaju sudah menjawab semua poin secara konsisten, bebas metrik, dan tanpa plothole, setel "is_complete": true. Jika masih ada celah atau pelanggaran aturan, setel "is_complete": false.`;
 
 const JSON_SCHEMA_INSTRUCTION = `
 ATURAN REKOMENDASI TIER ADMIN (Hanya untuk field ai_admin_notes):
