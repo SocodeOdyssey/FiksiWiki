@@ -6,6 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
 import { isFounderUser } from "@/lib/founder";
 import EditableText from "@/components/EditableText";
+import SubmissionHubModal from "@/components/SubmissionHubModal";
+import { CharacterDetailModal, FounderQueueModal, FullCharacterItem } from "@/components/CharacterDetailAndQueue";
 
 interface Profile {
   id: string;
@@ -56,6 +58,10 @@ function CharactersContent() {
   const [query, setQuery] = useState(searchParams.get("q") || "");
   const [openId, setOpenId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [hubOpen, setHubOpen] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(false);
+  const [selectedChar, setSelectedChar] = useState<FullCharacterItem | null>(null);
+  const [pendingVerses, setPendingVerses] = useState<any[]>([]);
   const [founderInstant, setFounderInstant] = useState(false);
   const [busy, setBusy] = useState(false);
   const [alertBox, setAlertBox] = useState<{ ok: boolean; title: string; list: string[] } | null>(null);
@@ -93,6 +99,8 @@ function CharactersContent() {
       }
     }
 
+    const { data: pv } = await sb.from("verses").select("*").eq("submission_status", "PENDING_FOUNDER").order("created_at", { ascending: false });
+    if (pv) setPendingVerses(pv);
     const { data: c } = await sb.from("characters").select("*").order("created_at", { ascending: false });
     if (c) setChars(c as CharacterItem[]);
 
@@ -107,9 +115,11 @@ function CharactersContent() {
 
   useEffect(() => { loadData(); }, []);
 
+  const pendingChars = useMemo(() => chars.filter((c: any) => c.submission_status === "PENDING_FOUNDER") as unknown as FullCharacterItem[], [chars]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return chars.filter((c) => {
+    return chars.filter((c: any) => {
+      if (c.submission_status === "PENDING_FOUNDER") return false;
       const okCat = catFilter === "Semua" || c.category === catFilter;
       const okQ = !q || c.name.toLowerCase().includes(q) || c.verse_name.toLowerCase().includes(q) || c.claimed_tier.toLowerCase().includes(q) || (c.final_tier || "").toLowerCase().includes(q);
       return okCat && okQ;
@@ -258,9 +268,14 @@ function CharactersContent() {
           </div>
           {canSubmit && (
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { setFounderInstant(false); setShowForm(!showForm); setAlertBox(null); }} className="px-4 py-2.5 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white">
-                {showForm && !founderInstant ? "✕ Tutup" : "+ Ajukan Karakter"}
+              <button type="button" onClick={() => { setHubOpen(true); setAlertBox(null); }} className="px-4 py-2.5 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white">
+                ± Form
               </button>
+              {founder && (
+                <button type="button" onClick={() => setQueueOpen(true)} className="px-4 py-2.5 border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-xs font-bold hover:bg-emerald-500/25">
+                  ★ Antrean Submission ({pendingChars.length + pendingVerses.length})
+                </button>
+              )}
               {founder && (
                 <button type="button" onClick={() => { setFounderInstant(true); setShowForm(!showForm); setAlertBox(null); }} className="px-4 py-2.5 border border-amber-400/50 bg-amber-500/15 text-amber-200 font-mono text-xs font-bold hover:bg-amber-500/25">
                   {showForm && founderInstant ? "✕ Tutup" : "★ Buat Profil (Founder)"}
@@ -387,7 +402,7 @@ function CharactersContent() {
 
                   <div className="mt-3 pt-2.5 border-t border-[#262626] flex justify-between text-[11px] font-mono text-[#EAE8E3]/50">
                     <span>Biaya: {c.coin_cost} • Reward: +{c.coin_reward}</span>
-                    <button type="button" onClick={() => setOpenId(isOpen ? null : c.id)} className="text-[#EAE8E3] underline">{isOpen ? "Tutup ▲" : "Telemetri & Bukti ▼"}</button>
+                    <div className="flex items-center gap-3"><button type="button" onClick={() => setSelectedChar(c as unknown as FullCharacterItem)} className="text-amber-300 font-bold hover:underline">Buka Profil Lengkap ↗</button><button type="button" onClick={() => setOpenId(isOpen ? null : c.id)} className="text-[#EAE8E3] underline">{isOpen ? "Tutup ▲" : "Telemetri ▼"}</button></div>
                   </div>
 
                   {isOpen && (
@@ -415,6 +430,9 @@ function CharactersContent() {
           </div>
         )}
       </div>
+      <SubmissionHubModal isOpen={hubOpen} onClose={() => setHubOpen(false)} currentUser={profile ? { id: profile.id, username: profile.username } : null} defaultTab="character" onSuccess={loadData} />
+      <CharacterDetailModal character={selectedChar} onClose={() => setSelectedChar(null)} />
+      <FounderQueueModal isOpen={queueOpen} onClose={() => setQueueOpen(false)} pendingChars={pendingChars} pendingVerses={pendingVerses} onRefresh={loadData} onInspectChar={(c) => setSelectedChar(c)} />
     </main>
   );
 }
