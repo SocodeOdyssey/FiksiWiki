@@ -325,12 +325,23 @@ function CharactersContent() {
 
         <div className="mb-5 space-y-3">
           <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama karakter, verse, atau tier..." className="w-full bg-[#111111] border border-[#262626] px-3.5 py-2.5 text-xs font-mono" />
-          <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((cat) => (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map((cat) => (
               <button key={cat} type="button" onClick={() => setCatFilter(cat)} className={`px-3 py-1.5 text-[11px] font-mono border ${catFilter === cat ? "bg-emerald-600 text-white border-[#EAE8E3] font-bold" : "bg-[#111111] text-[#EAE8E3]/65 border-[#262626]"}`}>
                 {cat}
               </button>
             ))}
+            </div>
+            {canSubmit && (
+              <button
+                type="button"
+                onClick={() => { setHubOpen(true); setAlertBox(null); }}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold rounded shadow"
+              >
+                ± Form
+              </button>
+            )}
           </div>
         </div>
 

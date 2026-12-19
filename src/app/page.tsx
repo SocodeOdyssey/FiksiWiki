@@ -66,9 +66,9 @@ export default function HomePage() {
       setFounder(isFounderUser(user));
       if (!user) {
         setProfile(null);
-        loadFounderQueue();
         return;
       }
+      loadFounderQueue();
 
       const { data: prof } = await supabase!
         .from("profiles")
@@ -180,7 +180,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
                   <button type="button" onClick={handleLogout} className="text-[#EAE8E3]/55 underline underline-offset-4 hover:text-white">Keluar</button>
-                  {isFounder && (
+                  {founder && (
                     <button
                       type="button"
                       onClick={() => setQueueOpen(true)}
