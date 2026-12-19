@@ -62,7 +62,7 @@ export function CharacterDetailModal({
     <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
       <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl text-zinc-100 space-y-5">
         <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-400">
             Arsip Profil Karakter • VS-AFOCS
           </span>
           <button
@@ -88,7 +88,7 @@ export function CharacterDetailModal({
           )}
           <div className="flex-1 space-y-2 text-center sm:text-left">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-zinc-950">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-white">
                 {displayTier}
               </span>
               <span className="px-2 py-0.5 rounded-full text-[11px] bg-zinc-800 border border-zinc-700 text-zinc-300">
@@ -101,7 +101,7 @@ export function CharacterDetailModal({
             <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">{character.name}</h2>
             <p className="text-xs text-zinc-400">
               Verse: <span className="text-zinc-200 font-semibold">{character.verse_name}</span> • Pengaju:{" "}
-              <span className="text-amber-300">{character.submitter_social || character.author_username}</span>
+              <span className="text-emerald-300">{character.submitter_social || character.author_username}</span>
             </p>
             <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed pt-1 border-t border-zinc-800/80">
               {character.deskripsi}
@@ -131,7 +131,7 @@ export function CharacterDetailModal({
 
         {/* Powers & Abilities + Perlengkapan + Kelemahan */}
         <div className="space-y-3 border-t border-zinc-800 pt-4">
-          <h3 className="text-sm font-bold text-amber-400">Powers & Abilities (Bab V)</h3>
+          <h3 className="text-sm font-bold text-emerald-400">Powers & Abilities (Bab V)</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <div className="p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
               <div className="font-bold text-zinc-300 mb-1">Fisik & Teknis</div>
@@ -172,7 +172,7 @@ export function CharacterDetailModal({
 
         {/* Bukti Visual (Klaim + Media) */}
         <div className="space-y-2.5 border-t border-zinc-800 pt-4">
-          <h3 className="text-sm font-bold text-amber-400">Bukti / Feats Eksplisit</h3>
+          <h3 className="text-sm font-bold text-emerald-400">Bukti / Feats Eksplisit</h3>
           {character.visual_proofs && character.visual_proofs.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {character.visual_proofs.map((vp, idx) => (
@@ -197,12 +197,12 @@ export function CharacterDetailModal({
         {(standar || duel || (character.interview_transcript && character.interview_transcript.length > 0)) && (
           <div className="space-y-3 border-t border-zinc-800 pt-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-amber-400">🎙️ Arsip Wawancara AI Kurator (# Standar & # Untuk Duel)</h3>
+              <h3 className="text-sm font-bold text-emerald-400">🎙️ Arsip Wawancara AI Kurator (# Standar & # Untuk Duel)</h3>
               {character.interview_transcript && character.interview_transcript.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setShowTranscript(!showTranscript)}
-                  className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 text-amber-300"
+                  className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 text-emerald-300"
                 >
                   {showTranscript ? "Sembunyikan Transkrip" : "Lihat Tanya-Jawab Lengkap"}
                 </button>
@@ -223,8 +223,8 @@ export function CharacterDetailModal({
                 <div className="p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800">
                   <b className="text-zinc-300">Strategi 1x Pakai:</b> <span className="text-zinc-400">{duel.strategi_1x || "-"}</span>
                 </div>
-                <div className="sm:col-span-2 p-2.5 rounded-xl bg-amber-950/20 border border-amber-800/40">
-                  <b className="text-amber-300">Kelemahan Fatal & Kondisi Kekalahan:</b>{" "}
+                <div className="sm:col-span-2 p-2.5 rounded-xl bg-emerald-950/20 border border-emerald-800/40">
+                  <b className="text-emerald-300">Kelemahan Fatal & Kondisi Kekalahan:</b>{" "}
                   <span className="text-zinc-300">{duel.kelemahan_fatal || "-"}</span>
                 </div>
               </div>
@@ -234,7 +234,7 @@ export function CharacterDetailModal({
               <div className="space-y-2 p-3 rounded-xl bg-zinc-900 border border-zinc-800 max-h-64 overflow-y-auto">
                 {character.interview_transcript.map((t, i) => (
                   <div key={i} className="text-xs border-b border-zinc-800/70 pb-2 last:border-0">
-                    <span className="font-bold text-amber-400 uppercase text-[10px]">
+                    <span className="font-bold text-emerald-400 uppercase text-[10px]">
                       {t.role === "assistant" ? "AI Kurator:" : "Kreator:"}
                     </span>
                     <p className="text-zinc-300 whitespace-pre-line mt-0.5">{t.content}</p>
@@ -244,6 +244,18 @@ export function CharacterDetailModal({
             )}
           </div>
         )}
+        <div className="flex justify-end pt-3 border-t border-zinc-800">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              if (onOpenCreateProfile) onOpenCreateProfile();
+            }}
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow"
+          >
+            ★ Buat Profil
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -263,6 +275,7 @@ export function FounderQueueModal({
   pendingVerses: any[];
   onRefresh: () => void;
   onInspectChar: (c: FullCharacterItem) => void;
+  onOpenCreateProfile?: () => void;
 }) {
   const [tierInputs, setTierInputs] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -321,10 +334,10 @@ export function FounderQueueModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
-      <div className="bg-zinc-950 border border-amber-500/40 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl text-zinc-100 space-y-5">
+      <div className="bg-zinc-950 border border-emerald-500/40 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl text-zinc-100 space-y-5">
         <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
           <div>
-            <h2 className="text-lg font-bold text-amber-400">★ Antrean Submission Founder</h2>
+            <h2 className="text-lg font-bold text-emerald-400">★ Antrean Submission Founder</h2>
             <p className="text-xs text-zinc-400">
               {pendingChars.length} Karakter & {pendingVerses.length} Verse menunggu penetapan Tier Final
             </p>
@@ -359,14 +372,14 @@ export function FounderQueueModal({
                     <button
                       type="button"
                       onClick={() => onInspectChar(c)}
-                      className="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-semibold"
+                      className="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-300 font-semibold"
                     >
                       Tinjau Lengkap
                     </button>
                   </div>
 
                   {recTier && (
-                    <div className="text-[11px] p-2 rounded-lg bg-amber-950/30 border border-amber-800/40 text-amber-200">
+                    <div className="text-[11px] p-2 rounded-lg bg-emerald-950/30 border border-emerald-800/40 text-emerald-200">
                       <b>Rekomendasi Tier AI Kurator:</b> {recTier}
                     </div>
                   )}
@@ -383,7 +396,7 @@ export function FounderQueueModal({
                       type="button"
                       disabled={busyId === c.id}
                       onClick={() => handleApproveChar(c)}
-                      className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs"
+                      className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs"
                     >
                       ✓ Approve & Tayangkan
                     </button>
@@ -418,7 +431,7 @@ export function FounderQueueModal({
                   <button
                     type="button"
                     onClick={() => handleApproveVerse(v.id)}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 font-bold text-xs"
+                    className="px-3 py-1.5 rounded-lg bg-emerald-500 text-white font-bold text-xs"
                   >
                     Approve
                   </button>

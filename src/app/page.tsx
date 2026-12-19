@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { isFounderUser } from "@/lib/founder";
+import { FounderQueueModal, CharacterDetailModal, FullCharacterItem } from "@/components/CharacterDetailAndQueue";
+import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
 import { isFounderUser } from "@/lib/founder";
 import EditableText from "@/components/EditableText";
@@ -47,6 +50,12 @@ export default function HomePage() {
   const [lang, setLang] = useState<Lang>("id");
   const [toast, setToast] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const router = useRouter();
+  const [isFounder, setIsFounder] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(false);
+  const [pendingChars, setPendingChars] = useState<FullCharacterItem[]>([]);
+  const [pendingVerses, setPendingVerses] = useState<any[]>([]);
+  const [inspectChar, setInspectChar] = useState<FullCharacterItem | null>(null);
   const [profile, setProfile] = useState<{ username: string; account_type: string; coins: number } | null>(null);
   const [founder, setFounder] = useState(false);
 
@@ -60,6 +69,7 @@ export default function HomePage() {
       setFounder(isFounderUser(user));
       if (!user) {
         setProfile(null);
+        loadFounderQueue();
         return;
       }
 
@@ -96,6 +106,20 @@ export default function HomePage() {
       sub.subscription.unsubscribe();
     };
   }, []);
+
+  
+  async function loadFounderQueue() {
+    const sb = getSupabase();
+    if (!sb) return;
+    const { data: s } = await sb.auth.getSession();
+    const f = isFounderUser(s.session?.user);
+    setIsFounder(f);
+    if (!f) return;
+    const { data: pc } = await sb.from("characters").select("*").eq("submission_status", "PENDING_FOUNDER").order("created_at", { ascending: false });
+    if (pc) setPendingChars(pc as FullCharacterItem[]);
+    const { data: pv } = await sb.from("verses").select("*").eq("submission_status", "PENDING_FOUNDER").order("created_at", { ascending: false });
+    if (pv) setPendingVerses(pv);
+  }
 
   async function handleLogout() {
     const supabase = getSupabase();
@@ -157,7 +181,18 @@ export default function HomePage() {
                     <span className="text-emerald-400 text-[10px]">FiksiWiki Account</span>
                   )}
                 </div>
-                <button type="button" onClick={handleLogout} className="text-[#EAE8E3]/55 underline underline-offset-4 hover:text-white">Keluar</button>
+                <div className="flex flex-col items-end gap-1.5">
+                  <button type="button" onClick={handleLogout} className="text-[#EAE8E3]/55 underline underline-offset-4 hover:text-white">Keluar</button>
+                  {isFounder && (
+                    <button
+                      type="button"
+                      onClick={() => setQueueOpen(true)}
+                      className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-[11px] font-bold shadow"
+                    >
+                      ★ Antrean Submission ({pendingChars.length + pendingVerses.length})
+                    </button>
+                  )}
+                </div>
               </>
             ) : (
               <>
@@ -239,6 +274,16 @@ export default function HomePage() {
           <p>© 2026 FiksiWiki. All rights reserved.</p>
         </footer>
       </div>
+      <FounderQueueModal
+        isOpen={queueOpen}
+        onClose={() => setQueueOpen(false)}
+        pendingChars={pendingChars}
+        pendingVerses={pendingVerses}
+        onRefresh={loadFounderQueue}
+        onInspectChar={(c) => setInspectChar(c)}
+        onOpenCreateProfile={() => router.push("/characters?create=1")}
+      />
+      <CharacterDetailModal character={inspectChar} onClose={() => setInspectChar(null)} />
     </main>
   );
 }

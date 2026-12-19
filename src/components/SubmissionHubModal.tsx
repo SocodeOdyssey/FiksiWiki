@@ -37,7 +37,7 @@ function AutoTextarea({ value, onChange, placeholder, minRows = 2, required }: A
         onChange(e.target.value);
         adjustHeight();
       }}
-      className="w-full bg-zinc-900/90 border border-zinc-700 focus:border-amber-500 rounded-lg px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none resize-none overflow-hidden transition-all"
+      className="w-full bg-zinc-900/90 border border-zinc-700 focus:border-emerald-500 rounded-lg px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none resize-none overflow-hidden transition-all"
     />
   );
 }
@@ -299,7 +299,7 @@ export default function SubmissionHubModal({
       <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl text-zinc-100">
         <div className="flex items-center justify-between border-b border-zinc-800 pb-3 mb-4">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-amber-400">± Form Pengajuan VS-AFOCS</h2>
+            <h2 className="text-lg font-bold tracking-tight text-emerald-400">± Form Pengajuan VS-AFOCS</h2>
             <p className="text-xs text-zinc-400">Edisi Revisi ke-10 • Format Standar Bab VI</p>
           </div>
           <button
@@ -316,7 +316,7 @@ export default function SubmissionHubModal({
               type="button"
               onClick={() => { setActiveTab("character"); setErrorMsg(""); }}
               className={`py-2 text-xs sm:text-sm font-semibold rounded-lg transition ${
-                activeTab === "character" ? "bg-amber-500 text-zinc-950" : "text-zinc-400 hover:text-white"
+                activeTab === "character" ? "bg-emerald-500 text-white" : "text-zinc-400 hover:text-white"
               }`}
             >
               Form Karakter (Bab VI.B)
@@ -325,7 +325,7 @@ export default function SubmissionHubModal({
               type="button"
               onClick={() => { setActiveTab("verse"); setErrorMsg(""); }}
               className={`py-2 text-xs sm:text-sm font-semibold rounded-lg transition ${
-                activeTab === "verse" ? "bg-amber-500 text-zinc-950" : "text-zinc-400 hover:text-white"
+                activeTab === "verse" ? "bg-emerald-500 text-white" : "text-zinc-400 hover:text-white"
               }`}
             >
               Form Verse / Kosmologi
@@ -341,8 +341,8 @@ export default function SubmissionHubModal({
 
         {interviewOpen ? (
           <div className="space-y-4">
-            <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-700/50">
-              <h3 className="text-sm font-bold text-amber-400">🎙️ Sesi Wawancara AI Kurator FiksiWiki</h3>
+            <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-700/50">
+              <h3 className="text-sm font-bold text-emerald-400">🎙️ Sesi Wawancara AI Kurator FiksiWiki</h3>
               <p className="text-xs text-zinc-300 mt-1">
                 AI Kurator memverifikasi plothole serta menggali <b># Standar</b> & <b># Untuk Duel</b> sebelum masuk antrean Founder.
               </p>
@@ -355,7 +355,7 @@ export default function SubmissionHubModal({
                   className={`p-3 rounded-xl text-xs sm:text-sm whitespace-pre-line ${
                     msg.role === "assistant"
                       ? "bg-zinc-800/90 border border-zinc-700 text-zinc-100"
-                      : "bg-amber-500/15 border border-amber-500/40 text-amber-100 ml-6"
+                      : "bg-emerald-500/15 border border-emerald-500/40 text-emerald-100 ml-6"
                   }`}
                 >
                   <div className="text-[10px] font-bold uppercase tracking-wider mb-1 opacity-70">
@@ -365,7 +365,7 @@ export default function SubmissionHubModal({
                 </div>
               ))}
               {interviewLoading && (
-                <div className="text-xs text-amber-400 animate-pulse p-2">
+                <div className="text-xs text-emerald-400 animate-pulse p-2">
                   AI Kurator sedang meninjau jawaban & memeriksa konsistensi narasi...
                 </div>
               )}
@@ -379,7 +379,7 @@ export default function SubmissionHubModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full py-2.5 rounded-xl bg-emerald-500 text-zinc-950 font-bold text-sm"
+                  className="w-full py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-sm"
                 >
                   Selesai & Kembali
                 </button>
@@ -403,7 +403,7 @@ export default function SubmissionHubModal({
                   <button
                     type="submit"
                     disabled={interviewLoading || !userReply.trim()}
-                    className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold text-xs sm:text-sm"
+                    className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-white font-bold text-xs sm:text-sm"
                   >
                     Kirim Jawaban ke AI Kurator
                   </button>
@@ -413,8 +413,8 @@ export default function SubmissionHubModal({
           </div>
         ) : activeTab === "character" ? (
           <form onSubmit={handleTriggerSubmitCharacter} className="space-y-4">
-            <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-dashed border-amber-500/60">
-              <label className="block text-xs font-bold text-amber-400 mb-1.5">
+            <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-dashed border-emerald-500/60">
+              <label className="block text-xs font-bold text-emerald-400 mb-1.5">
                 Gambar / Foto Profil Karakter (Wajib) *
               </label>
               <div className="flex items-center gap-3">
@@ -430,9 +430,9 @@ export default function SubmissionHubModal({
                     type="file"
                     accept="image/*"
                     onChange={handleAvatarUpload}
-                    className="text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-zinc-950"
+                    className="text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500 file:text-white"
                   />
-                  {uploadingAvatar && <p className="text-[11px] text-amber-400 mt-1">Mengunggah foto...</p>}
+                  {uploadingAvatar && <p className="text-[11px] text-emerald-400 mt-1">Mengunggah foto...</p>}
                 </div>
               </div>
             </div>
@@ -490,7 +490,7 @@ export default function SubmissionHubModal({
             </div>
 
             <div className="space-y-3 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
-              <div className="text-xs font-bold text-amber-400">Powers & Abilities (Bab V)</div>
+              <div className="text-xs font-bold text-emerald-400">Powers & Abilities (Bab V)</div>
               <div>
                 <label className="block text-xs text-zinc-300 mb-1">1. Kemampuan Fisik & Teknis</label>
                 <AutoTextarea value={abilitiesFisik} onChange={setAbilitiesFisik} placeholder="Bela diri, regenerasi, refleks..." minRows={1} />
@@ -506,11 +506,11 @@ export default function SubmissionHubModal({
             </div>
             <div className="space-y-3 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-400">Bukti / Feats Visual (Klaim + Media)</span>
+                <span className="text-xs font-bold text-emerald-400">Bukti / Feats Visual (Klaim + Media)</span>
                 <button
                   type="button"
                   onClick={() => setVisualProofs([...visualProofs, { claim: "", media_url: "" }])}
-                  className="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 font-semibold"
+                  className="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-300 font-semibold"
                 >
                   + Tambah Bukti
                 </button>
@@ -544,7 +544,7 @@ export default function SubmissionHubModal({
                       onChange={(e) => handleProofUpload(idx, e)}
                       className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-zinc-800 file:text-zinc-200"
                     />
-                    {item.uploading && <span className="text-[11px] text-amber-400">Uploading...</span>}
+                    {item.uploading && <span className="text-[11px] text-emerald-400">Uploading...</span>}
                     {item.media_url && <span className="text-[11px] text-emerald-400">✓ Media terlampir</span>}
                   </div>
                 </div>
@@ -585,9 +585,9 @@ export default function SubmissionHubModal({
             <button
               type="submit"
               disabled={uploadingAvatar}
-              className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm transition shadow-lg"
+              className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition shadow-lg"
             >
-              Submit Submission → Mulai Wawancara AI Kurator
+              Submit >>
             </button>
           </form>
         ) : (
@@ -611,9 +611,9 @@ export default function SubmissionHubModal({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm transition"
+              className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition"
             >
-              {submitting ? "Mengirim..." : "Submit Verse ke Antrean Founder"}
+              {submitting ? "Mengirim..." : "Submit >>"}
             </button>
           </form>
         )}

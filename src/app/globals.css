@@ -24,3 +24,9 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* FIKSIWIKI_ACTIVE_LINK */
+a:active, button:active {
+  color: #c084fc !important;
+  text-decoration: underline !important;
+}

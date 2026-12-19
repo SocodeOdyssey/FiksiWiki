@@ -73,7 +73,13 @@ function CharactersContent() {
     abilities_fisik: "", abilities_elemen: "", abilities_hax: "", bukti_teks: "",
   });
 
-  useEffect(() => { setQuery(searchParams.get("q") || ""); }, [searchParams]);
+  useEffect(() => {
+    setQuery(searchParams.get("q") || "");
+    if (searchParams.get("create") === "1") {
+      setFounderInstant(true);
+      setShowForm(true);
+    }
+  }, [searchParams]);
 
   async function loadData() {
     const sb = getSupabase();
@@ -253,7 +259,7 @@ function CharactersContent() {
           <span>I. CHARACTER ARCHIVE</span>
           {profile ? (
             <span className="text-[#EAE8E3]">
-              @{profile.username}{founder && <span className="text-amber-300 font-bold">(Founder)</span>}{" "}
+              @{profile.username}{founder && <span className="text-emerald-300 font-bold">(Founder)</span>}{" "}
               {(profile.account_type === "google" || profile.account_type === "gmail") ? `(${profile.coins} Koin)` : ""}
             </span>
           ) : (
@@ -266,23 +272,7 @@ function CharactersContent() {
             <EditableText textKey="char_page_title" fallback="Arsip Karakter" as="h1" className="font-serif text-2xl font-bold" />
             <EditableText textKey="char_page_sub" fallback="Audit bukti otomatis VS-AFOCS & validasi peer-review komunitas." as="p" className="text-xs font-mono text-[#EAE8E3]/55 mt-1" />
           </div>
-          {canSubmit && (
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { setHubOpen(true); setAlertBox(null); }} className="px-4 py-2.5 bg-[#EAE8E3] text-[#0A0A0A] font-mono text-xs font-bold hover:bg-white">
-                ± Form
-              </button>
-              {founder && (
-                <button type="button" onClick={() => setQueueOpen(true)} className="px-4 py-2.5 border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 font-mono text-xs font-bold hover:bg-emerald-500/25">
-                  ★ Antrean Submission ({pendingChars.length + pendingVerses.length})
-                </button>
-              )}
-              {founder && (
-                <button type="button" onClick={() => { setFounderInstant(true); setShowForm(!showForm); setAlertBox(null); }} className="px-4 py-2.5 border border-amber-400/50 bg-amber-500/15 text-amber-200 font-mono text-xs font-bold hover:bg-amber-500/25">
-                  {showForm && founderInstant ? "✕ Tutup" : "★ Buat Profil (Founder)"}
-                </button>
-              )}
-            </div>
-          )}
+          
         </header>
 
         {alertBox && (
@@ -296,7 +286,7 @@ function CharactersContent() {
           <form onSubmit={onSubmit} className="mb-8 p-4 border border-[#333333] bg-[#111111] space-y-3 text-xs">
             <div className="flex justify-between border-b border-[#262626] pb-2">
               <span className="font-serif font-bold text-sm">{founderInstant ? "★ Buat Profil Karakter Resmi (Tanpa Koin)" : "Form Pengajuan Karakter"}</span>
-              {!founderInstant && <span className="font-mono text-[11px] text-amber-300">Biaya: {COST_MAP[form.category]} Koin</span>}
+              {!founderInstant && <span className="font-mono text-[11px] text-emerald-300">Biaya: {COST_MAP[form.category]} Koin</span>}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input type="text" required placeholder="Nama Karakter *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
@@ -313,7 +303,7 @@ function CharactersContent() {
               <input type="text" required placeholder="Klaim Tier (Contoh: Tier 6²o (U)) *" value={form.claimed_tier} onChange={(e) => setForm({ ...form, claimed_tier: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
             </div>
             {founderInstant && (
-              <input type="text" placeholder="Tier Final Resmi VS-AFOCS (Opsional)" value={form.final_tier} onChange={(e) => setForm({ ...form, final_tier: e.target.value })} className="w-full bg-[#0A0A0A] border border-amber-500/40 px-3 py-2 text-amber-200" />
+              <input type="text" placeholder="Tier Final Resmi VS-AFOCS (Opsional)" value={form.final_tier} onChange={(e) => setForm({ ...form, final_tier: e.target.value })} className="w-full bg-[#0A0A0A] border border-emerald-500/40 px-3 py-2 text-emerald-200" />
             )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input type="text" required placeholder="DFNS *" value={form.dfns} onChange={(e) => setForm({ ...form, dfns: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
@@ -327,7 +317,7 @@ function CharactersContent() {
               <textarea rows={2} placeholder="Abilities: Hax & Syarat (o)" value={form.abilities_hax} onChange={(e) => setForm({ ...form, abilities_hax: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
             </div>
             <textarea required rows={3} placeholder="Bukti / Feats Eksplisit (1 baris = 1 bukti) *" value={form.bukti_teks} onChange={(e) => setForm({ ...form, bukti_teks: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
-            <button type="submit" disabled={busy} className="w-full py-3 bg-[#EAE8E3] text-[#0A0A0A] font-mono font-bold hover:bg-white">
+            <button type="submit" disabled={busy} className="w-full py-3 bg-emerald-600 text-white font-mono font-bold hover:bg-white">
               {busy ? "Memproses..." : founderInstant ? "Terbitkan Profil Resmi" : `Audit & Terbitkan (-${COST_MAP[form.category]} Koin)`}
             </button>
           </form>
@@ -337,7 +327,7 @@ function CharactersContent() {
           <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama karakter, verse, atau tier..." className="w-full bg-[#111111] border border-[#262626] px-3.5 py-2.5 text-xs font-mono" />
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => (
-              <button key={cat} type="button" onClick={() => setCatFilter(cat)} className={`px-3 py-1.5 text-[11px] font-mono border ${catFilter === cat ? "bg-[#EAE8E3] text-[#0A0A0A] border-[#EAE8E3] font-bold" : "bg-[#111111] text-[#EAE8E3]/65 border-[#262626]"}`}>
+              <button key={cat} type="button" onClick={() => setCatFilter(cat)} className={`px-3 py-1.5 text-[11px] font-mono border ${catFilter === cat ? "bg-emerald-600 text-white border-[#EAE8E3] font-bold" : "bg-[#111111] text-[#EAE8E3]/65 border-[#262626]"}`}>
                 {cat}
               </button>
             ))}
@@ -355,7 +345,7 @@ function CharactersContent() {
               const myV = votes[c.id] || 0;
               const authorBanned = bannedMap[c.author_id] || false;
               const stLabel = c.final_tier ? "TIER FINAL RESMI" : c.community_status === "community_verified" ? "TERVALIDASI KOMUNITAS" : c.community_status === "needs_revision" ? "PERLU REVISI" : "TERAUDIT AI";
-              const stClass = c.final_tier || c.community_status === "community_verified" ? "border-emerald-500/40 text-emerald-300" : c.community_status === "needs_revision" ? "border-red-500/40 text-red-300" : "border-amber-500/40 text-amber-300";
+              const stClass = c.final_tier || c.community_status === "community_verified" ? "border-emerald-500/40 text-emerald-300" : c.community_status === "needs_revision" ? "border-red-500/40 text-red-300" : "border-emerald-500/40 text-emerald-300";
 
               return (
                 <article key={c.id} className="p-4 border border-[#262626] bg-[#111111]">
@@ -376,7 +366,7 @@ function CharactersContent() {
                             <p className="text-[11px] text-[#EAE8E3]/45">Klaim Pengaju: {c.claimed_tier}</p>
                           </>
                         ) : (
-                          <p className="font-bold text-amber-300">{c.claimed_tier}</p>
+                          <p className="font-bold text-emerald-300">{c.claimed_tier}</p>
                         )}
                       </div>
                     </div>
@@ -388,13 +378,13 @@ function CharactersContent() {
                   </div>
                   <p className="mt-3 text-xs text-[#EAE8E3]/80 leading-relaxed">{c.deskripsi}</p>
                   {founder && (
-                    <div className="mt-3 p-2.5 border border-amber-500/30 bg-amber-500/5 space-y-2 text-[11px] font-mono">
+                    <div className="mt-3 p-2.5 border border-emerald-500/30 bg-emerald-500/5 space-y-2 text-[11px] font-mono">
                       <div className="flex gap-2">
                         <input type="text" placeholder={c.final_tier || "Tetapkan Tier Final resmi..."} value={tierDrafts[c.id] || ""} onChange={(e) => setTierDrafts({ ...tierDrafts, [c.id]: e.target.value })} className="flex-1 bg-[#0A0A0A] border border-[#333333] px-2 py-1 text-[#EAE8E3]" />
-                        <button type="button" onClick={() => onSetFinalTier(c.id)} className="px-2.5 py-1 bg-amber-400 text-[#0A0A0A] font-bold">Set Tier</button>
+                        <button type="button" onClick={() => onSetFinalTier(c.id)} className="px-2.5 py-1 bg-emerald-400 text-[#0A0A0A] font-bold">Set Tier</button>
                       </div>
                       <div className="flex gap-3 pt-1">
-                        <button type="button" onClick={() => onToggleBan(c.author_id, authorBanned)} className="text-amber-300 underline">{authorBanned ? "Cabut Ban User" : "Ban Pengaju"}</button>
+                        <button type="button" onClick={() => onToggleBan(c.author_id, authorBanned)} className="text-emerald-300 underline">{authorBanned ? "Cabut Ban User" : "Ban Pengaju"}</button>
                         <button type="button" onClick={() => onDeleteChar(c.id)} className="text-red-400 underline">Hapus Profil</button>
                       </div>
                     </div>
@@ -402,7 +392,7 @@ function CharactersContent() {
 
                   <div className="mt-3 pt-2.5 border-t border-[#262626] flex justify-between text-[11px] font-mono text-[#EAE8E3]/50">
                     <span>Biaya: {c.coin_cost} • Reward: +{c.coin_reward}</span>
-                    <div className="flex items-center gap-3"><button type="button" onClick={() => setSelectedChar(c as unknown as FullCharacterItem)} className="text-amber-300 font-bold hover:underline">Buka Profil Lengkap ↗</button><button type="button" onClick={() => setOpenId(isOpen ? null : c.id)} className="text-[#EAE8E3] underline">{isOpen ? "Tutup ▲" : "Telemetri ▼"}</button></div>
+                    <div className="flex items-center gap-3"><button type="button" onClick={() => setSelectedChar(c as unknown as FullCharacterItem)} className="text-emerald-300 font-bold hover:underline">Buka Profil Lengkap ↗</button><button type="button" onClick={() => setOpenId(isOpen ? null : c.id)} className="text-[#EAE8E3] underline">{isOpen ? "Tutup ▲" : "Telemetri ▼"}</button></div>
                   </div>
 
                   {isOpen && (
@@ -417,8 +407,8 @@ function CharactersContent() {
                         <pre className="whitespace-pre-wrap font-sans text-xs text-[#EAE8E3]/85">{c.bukti_teks}</pre>
                       </div>
                       {c.ai_summary?.intisari_kekuatan && (
-                        <div className="p-2.5 bg-[#0A0A0A] border border-amber-500/20 text-[11px] text-[#EAE8E3]/75">
-                          <span className="font-mono text-amber-300/80 block mb-1">Ringkasan Audit AI:</span>
+                        <div className="p-2.5 bg-[#0A0A0A] border border-emerald-500/20 text-[11px] text-[#EAE8E3]/75">
+                          <span className="font-mono text-emerald-300/80 block mb-1">Ringkasan Audit AI:</span>
                           <p>{c.ai_summary.intisari_kekuatan}</p>
                         </div>
                       )}
@@ -432,7 +422,7 @@ function CharactersContent() {
       </div>
       <SubmissionHubModal isOpen={hubOpen} onClose={() => setHubOpen(false)} currentUser={profile ? { id: profile.id, username: profile.username } : null} defaultTab="character" onSuccess={loadData} />
       <CharacterDetailModal character={selectedChar} onClose={() => setSelectedChar(null)} />
-      <FounderQueueModal isOpen={queueOpen} onClose={() => setQueueOpen(false)} pendingChars={pendingChars} pendingVerses={pendingVerses} onRefresh={loadData} onInspectChar={(c) => setSelectedChar(c)} />
+      <FounderQueueModal isOpen={queueOpen} onClose={() => setQueueOpen(false)} pendingChars={pendingChars} pendingVerses={pendingVerses} onRefresh={loadData} onInspectChar={(c) => setSelectedChar(c)} onOpenCreateProfile={() => { setFounderInstant(true); setShowForm(true); }} />
     </main>
   );
 }
