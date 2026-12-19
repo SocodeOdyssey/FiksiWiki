@@ -587,7 +587,7 @@ export default function SubmissionHubModal({
               disabled={uploadingAvatar}
               className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition shadow-lg"
             >
-              Submit >>
+              Submit &gt;&gt;
             </button>
           </form>
         ) : (
@@ -613,7 +613,7 @@ export default function SubmissionHubModal({
               disabled={submitting}
               className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition"
             >
-              {submitting ? "Mengirim..." : "Submit >>"}
+              {submitting ? "Mengirim..." : "Submit &gt;&gt;"}
             </button>
           </form>
         )}
