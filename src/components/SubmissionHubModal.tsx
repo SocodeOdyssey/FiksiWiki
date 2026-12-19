@@ -104,7 +104,7 @@ export default function SubmissionHubModal({
   if (!isOpen) return null;
 
   const uploadToSupabase = async (file: File, folder: string): Promise<string> => {
-    const supabase = getSupabase();
+    const supabase = getSupabase(); if (!supabase) throw new Error("Koneksi database belum siap");
     const ext = file.name.split(".").pop() || "png";
     const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const { error } = await supabase.storage.from("fiksiwiki-media").upload(filePath, file);
@@ -202,7 +202,7 @@ export default function SubmissionHubModal({
     adminNotes: any
   ) => {
     if (!currentUser) return;
-    const supabase = getSupabase();
+    const supabase = getSupabase(); if (!supabase) throw new Error("Koneksi database belum siap");
     const { error } = await supabase.from("characters").insert({
       author_id: currentUser.id,
       author_username: submitterSocial.trim() || currentUser.username,
@@ -273,7 +273,7 @@ export default function SubmissionHubModal({
     setSubmitting(true);
     setErrorMsg("");
     try {
-      const supabase = getSupabase();
+      const supabase = getSupabase(); if (!supabase) throw new Error("Koneksi database belum siap");
       const { error } = await supabase.from("verses").insert({
         name: vName.trim(),
         author_id: currentUser.id,

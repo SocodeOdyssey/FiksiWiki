@@ -279,7 +279,7 @@ export function FounderQueueModal({
     if (!finalTier) return alert("Isi Tier Final terlebih dahulu (contoh: Tier 6²o (U))");
 
     setBusyId(char.id);
-    const supabase = getSupabase();
+    const supabase = getSupabase(); if (!supabase) return;
     const { error } = await supabase
       .from("characters")
       .update({
@@ -296,7 +296,7 @@ export function FounderQueueModal({
   const handleRejectChar = async (id: string) => {
     if (!confirm("Tolak & hapus draf pengajuan ini?")) return;
     setBusyId(id);
-    const supabase = getSupabase();
+    const supabase = getSupabase(); if (!supabase) return;
     await supabase.from("characters").delete().eq("id", id);
     setBusyId(null);
     onRefresh();
@@ -304,7 +304,7 @@ export function FounderQueueModal({
 
   const handleApproveVerse = async (id: string) => {
     setBusyId(id);
-    const supabase = getSupabase();
+    const supabase = getSupabase(); if (!supabase) return;
     await supabase.from("verses").update({ submission_status: "APPROVED" }).eq("id", id);
     setBusyId(null);
     onRefresh();
@@ -313,7 +313,7 @@ export function FounderQueueModal({
   const handleRejectVerse = async (id: string) => {
     if (!confirm("Tolak & hapus pengajuan Verse ini?")) return;
     setBusyId(id);
-    const supabase = getSupabase();
+    const supabase = getSupabase(); if (!supabase) return;
     await supabase.from("verses").delete().eq("id", id);
     setBusyId(null);
     onRefresh();

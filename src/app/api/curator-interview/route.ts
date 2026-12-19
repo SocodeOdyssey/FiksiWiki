@@ -87,7 +87,7 @@ export async function POST(req: Request) {
       });
     }
 
-    const providers = [
+    const providers: { name: string; url: string; apiKey?: string; model: string; headers: Record<string, string>; jsonMode: boolean }[] = [
       {
         name: 'OpenRouter (Gemini 2.5 Flash)',
         url: 'https://openrouter.ai',
