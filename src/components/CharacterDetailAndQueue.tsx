@@ -244,18 +244,6 @@ export function CharacterDetailModal({
             )}
           </div>
         )}
-        <div className="flex justify-end pt-3 border-t border-zinc-800">
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              if (onOpenCreateProfile) onOpenCreateProfile();
-            }}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow"
-          >
-            ★ Buat Profil
-          </button>
-        </div>
       </div>
     </div>
   );
@@ -268,6 +256,7 @@ export function FounderQueueModal({
   pendingVerses,
   onRefresh,
   onInspectChar,
+  onOpenCreateProfile,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -446,6 +435,18 @@ export function FounderQueueModal({
               </div>
             ))
           )}
+        </div>
+        <div className="flex justify-end pt-3 border-t border-zinc-800">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              if (onOpenCreateProfile) onOpenCreateProfile();
+            }}
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow"
+          >
+            ★ Buat Profil
+          </button>
         </div>
       </div>
     </div>
