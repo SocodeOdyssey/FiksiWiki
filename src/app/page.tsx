@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { isFounderUser } from "@/lib/founder";
 import { FounderQueueModal, CharacterDetailModal, FullCharacterItem } from "@/components/CharacterDetailAndQueue";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
@@ -46,7 +44,6 @@ const DATA = {
 };
 
 export default function HomePage() {
-  const router = useRouter();
   const [lang, setLang] = useState<Lang>("id");
   const [toast, setToast] = useState<string | null>(null);
   const [query, setQuery] = useState("");
