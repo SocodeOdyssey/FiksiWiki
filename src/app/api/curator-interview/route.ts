@@ -97,9 +97,9 @@ export async function POST(req: Request) {
         name: 'OpenRouter (Gemini 2.5 Flash)',
         url: 'https://openrouter.ai/api/v1/chat/completions',
         apiKey: process.env.OPENROUTER_API_KEY,
-        model: 'google/gemini-2.5-flash',
+        model: process.env.OPENROUTER_MODEL || 'prime-intellect/intellect-4:free',
         headers: { 'HTTP-Referer': 'https://vercel.app', 'X-Title': 'FiksiWiki Curator' },
-        jsonMode: true
+        jsonMode: false
       },
       {
         name: 'OpenRouter (Free Router)',
