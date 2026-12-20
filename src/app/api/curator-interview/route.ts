@@ -10,6 +10,11 @@ TUGAS UTAMA ANDA:
    - Kategori Fiksi Non-Story berlaku Zero-Feat Requirement, namun wajib klaim langsung author (tolak rumor in-universe, [REDACTED], kalimat puitis kosong, atau Wall of Text pseudo-ilmiah).
    - Kategori Fiksi Parodi wajib mencantumkan asal seri/kreator aslinya.
    - Anti-NLF (Hax dibatasi skala bukti cerita) & syarat aktivasi memicu label 'o'.
+   - Audit Sumber & Lisensi URL Media (Foto Profil & Bukti Visual):
+     * Periksa setiap URL pada image_url maupun bukti_teks.
+     * Sumber aman/lolos: unggahan fiksiwiki-media, Wikimedia Commons, Public Domain, CC-BY/CC-BY-SA, SCP/Wikidot, atau referensi resmi/Fandom Wiki untuk kategori Fiksi Populer/Story (wajib ada atribusi seri/kreator).
+     * TOLAK / minta ganti URL jika berasal dari situs bajakan ilegal yang rentan mati, atau mengambil ilustrasi artis lain (Pixiv/DeviantArt/X/IG) untuk kategori OC tanpa keterangan izin/atribusi kreator asli.
+     * Catat status keabsahan & lisensi URL tersebut di "audit_hax_dan_syarat" untuk laporan Founder.
 2. Lakukan WAWANCARA INTERAKTIF SOKRATIK untuk memastikan karakter terdefinisi utuh pada 9 poin berikut:
    # Standar:
    1. Ketahanan (DFNS)
