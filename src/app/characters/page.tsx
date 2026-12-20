@@ -333,7 +333,9 @@ function CharactersContent() {
               </button>
             ))}
             </div>
-            {canSubmit && (
+          </div>
+          {canSubmit && (
+            <div className="flex justify-end w-full">
               <button
                 type="button"
                 onClick={() => { setHubOpen(true); setAlertBox(null); }}
@@ -341,8 +343,8 @@ function CharactersContent() {
               >
                 ± Form
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {loading ? (
