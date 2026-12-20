@@ -104,6 +104,7 @@ export default function SubmissionHubModal({
   const [chatHistory, setChatHistory] = useState<{ role: "assistant" | "user"; content: string }[]>([]);
   const [userReply, setUserReply] = useState("");
   const [interviewDone, setInterviewDone] = useState(false);
+  const [openAbilities, setOpenAbilities] = useState(true);
 
   if (!isOpen) return null;
 
@@ -481,36 +482,46 @@ export default function SubmissionHubModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">DFNS (Ketahanan) *</label>
-                <AutoTextarea value={dfns} onChange={setDfns} placeholder="Objek nyata: Kebal Peluru" minRows={1} required />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">DMG (Daya Hancur) *</label>
-                <AutoTextarea value={dmg} onChange={setDmg} placeholder="Objek nyata: Tembok Beton" minRows={1} required />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">S (Kecepatan) *</label>
-                <AutoTextarea value={speed} onChange={setSpeed} placeholder="Fenomena: Petir Alami" minRows={1} required />
-              </div>
-            </div>
-
             <div>
               <label className="block text-xs font-semibold text-zinc-300 mb-1">Deskripsi & Konteks Cerita *</label>
               <AutoTextarea value={deskripsi} onChange={setDeskripsi} placeholder="Latar belakang cerita & fase wujud..." minRows={3} required />
             </div>
 
-            <div className="space-y-3 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
-              <div className="text-xs font-bold text-emerald-400">Powers & Abilities</div>
-              <div>
-                <label className="block text-xs text-zinc-300 mb-1">Kemampuan Utama (Fisik, Elemen & Teknis) *</label>
-                <AutoTextarea value={abilitiesFisik} onChange={setAbilitiesFisik} placeholder="Tuliskan seluruh kemampuan fisik, bela diri, sihir, atau manipulasi elemen secara ringkas..." minRows={2} required />
-              </div>
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1">Hax & Resistensi (Opsional — sertakan syarat & batas skala)</label>
-                <AutoTextarea value={abilitiesHax} onChange={setAbilitiesHax} placeholder="Opsional: manipulasi waktu/ruang/jiwa, negation, serta bukti resistensi..." minRows={1} />
-              </div>
+            <div className="p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
+              <button
+                type="button"
+                onClick={() => setOpenAbilities(!openAbilities)}
+                className="w-full flex items-center justify-between text-left"
+              >
+                <span className="text-xs font-bold text-emerald-400">Powers & Abilities (DFNS, DMG, S)</span>
+                <span className="text-xs font-mono text-zinc-400">{openAbilities ? "▲" : "▼"}</span>
+              </button>
+              {openAbilities && (
+                <div className="space-y-3 mt-3 pt-3 border-t border-zinc-800/80">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-zinc-300 mb-1">DFNS (Ketahanan) *</label>
+                      <AutoTextarea value={dfns} onChange={setDfns} placeholder="Objek nyata: Kebal Peluru" minRows={1} required />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-zinc-300 mb-1">DMG (Daya Hancur) *</label>
+                      <AutoTextarea value={dmg} onChange={setDmg} placeholder="Objek nyata: Tembok Beton" minRows={1} required />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-zinc-300 mb-1">S (Kecepatan) *</label>
+                      <AutoTextarea value={speed} onChange={setSpeed} placeholder="Fenomena: Petir Alami" minRows={1} required />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-zinc-300 mb-1">Kemampuan Utama (Fisik, Elemen & Teknis) *</label>
+                    <AutoTextarea value={abilitiesFisik} onChange={setAbilitiesFisik} placeholder="Tuliskan seluruh kemampuan fisik, bela diri, sihir, atau manipulasi elemen secara ringkas..." minRows={2} required />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-zinc-400 mb-1">Hax & Resistensi (Opsional — sertakan syarat & batas skala)</label>
+                    <AutoTextarea value={abilitiesHax} onChange={setAbilitiesHax} placeholder="Opsional: manipulasi waktu/ruang/jiwa, negation, serta bukti resistensi..." minRows={1} />
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="space-y-3 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
