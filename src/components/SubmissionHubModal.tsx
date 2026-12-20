@@ -164,7 +164,7 @@ export default function SubmissionHubModal({
     pola_pikir: polaPikir,
     strategi_sering: strategiSering,
     strategi_1x: strategi1x,
-    bukti_teks: visualProofs.map((p, i) => `[Bukti ${i + 1}] ${p.claim}`).join("\n"),
+    bukti_teks: visualProofs.map((p, i) => `[Bukti ${i + 1}] ${p.claim}${p.media_url ? ` (URL Media: ${p.media_url})` : ""}`).join("\n"),
     equipment_standar: eqStandar,
     equipment_situasional: eqSituasional,
     equipment_wajib: eqWajib,
@@ -584,15 +584,26 @@ export default function SubmissionHubModal({
                     placeholder="Tulis klaim feats / kutipan bab cerita..."
                     minRows={2}
                   />
-                  <div className="flex items-center gap-2">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleProofUpload(idx, e)}
+                        className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-zinc-800 file:text-zinc-200"
+                      />
+                      {item.uploading && <span className="text-[11px] text-emerald-400">Uploading...</span>}
+                      {item.media_url && <span className="text-[11px] text-emerald-400">✓ Media siap</span>}
+                    </div>
                     <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleProofUpload(idx, e)}
-                      className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-zinc-800 file:text-zinc-200"
+                      type="url"
+                      value={item.media_url}
+                      onChange={(e) =>
+                        setVisualProofs(visualProofs.map((p, i) => (i === idx ? { ...p, media_url: e.target.value } : p)))
+                      }
+                      placeholder="Atau tempel link URL bukti gambar/sumber (Wikimedia, SCP, Wiki resmi, dll)..."
+                      className="w-full bg-zinc-900 border border-zinc-700 focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 outline-none"
                     />
-                    {item.uploading && <span className="text-[11px] text-emerald-400">Uploading...</span>}
-                    {item.media_url && <span className="text-[11px] text-emerald-400">✓ Media terlampir</span>}
                   </div>
                 </div>
               ))}
