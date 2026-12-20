@@ -286,7 +286,21 @@ function CharactersContent() {
           <form onSubmit={onSubmit} className="mb-8 p-4 border border-[#333333] bg-[#111111] space-y-3 text-xs">
             <div className="flex justify-between border-b border-[#262626] pb-2">
               <span className="font-serif font-bold text-sm">{founderInstant ? "★ Buat Profil Karakter Resmi (Tanpa Koin)" : "Form Pengajuan Karakter"}</span>
-              {!founderInstant && <span className="font-mono text-[11px] text-emerald-300">Biaya: {COST_MAP[form.category]} Koin</span>}
+              <div className="flex items-center gap-3">
+                {!founderInstant && <span className="font-mono text-[11px] text-emerald-300">Biaya: {COST_MAP[form.category]} Koin</span>}
+                <button
+                  type="button"
+                  aria-label="Tutup"
+                  onClick={() => {
+                    setShowForm(false);
+                    setFounderInstant(false);
+                    if (typeof window !== "undefined") window.history.replaceState(null, "", "/characters");
+                  }}
+                  className="text-zinc-400 hover:text-white text-base leading-none"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input type="text" required placeholder="Nama Karakter *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full bg-[#0A0A0A] border border-[#262626] px-3 py-2" />
