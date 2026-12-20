@@ -181,7 +181,7 @@ export async function POST(req: Request) {
         });
 
         if (!res.ok) {
-          errors.push(`${p.name}: HTTP ${res.status}`);
+          const errText = await res.text().catch(() => ""); errors.push(`${p.name}: HTTP ${res.status} - ${errText.slice(0, 80)}`);
           continue;
         }
 
