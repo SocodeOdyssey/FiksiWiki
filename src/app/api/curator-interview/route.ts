@@ -155,8 +155,8 @@ export async function POST(req: Request) {
       }))
     ];
 
-    let data: any = null;
-    let usedProvider = '';
+    let result: Record<string, any> | null = null;
+    let usedProvider = "";
     const errors: string[] = [];
 
     for (const p of providers) {
@@ -165,48 +165,56 @@ export async function POST(req: Request) {
         const bodyPayload: Record<string, any> = {
           model: p.model,
           temperature: 0.2,
+          max_tokens: 2048,
           messages: conversationContext
         };
-        if (p.jsonMode) bodyPayload.response_format = { type: 'json_object' };
+        if (p.jsonMode) bodyPayload.response_format = { type: "json_object" };
 
         const res = await fetch(p.url, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Authorization': `Bearer ${p.apiKey}`,
-            'Content-Type': 'application/json',
+            "Authorization": `Bearer ${p.apiKey}`,
+            "Content-Type": "application/json",
             ...p.headers
           },
           body: JSON.stringify(bodyPayload)
         });
 
-        if (res.ok) {
-          const parsed = await res.json();
-          if (parsed?.choices?.[0]?.message?.content) {
-            data = parsed;
-            usedProvider = p.name;
-            break;
-          }
-        } else {
+        if (!res.ok) {
           errors.push(`${p.name}: HTTP ${res.status}`);
+          continue;
         }
+
+        const parsed = await res.json();
+        const rawContent = parsed?.choices?.[0]?.message?.content;
+        if (!rawContent) {
+          errors.push(`${p.name}: Kosong`);
+          continue;
+        }
+
+        const cleanJson = rawContent
+          .replace(/<think>[\s\S]*?<\/think>/g, "")
+          .replace(/```json|```/g, "")
+          .trim();
+
+        const jsonMatch = cleanJson.match(/\{[\s\S]*\}/);
+        const candidateJson = jsonMatch ? jsonMatch[0] : cleanJson;
+
+        result = JSON.parse(candidateJson);
+        usedProvider = p.name;
+        break;
       } catch (e) {
-        errors.push(`${p.name}: Error`);
+        errors.push(`${p.name}: ${e instanceof Error ? e.message : "Error"}`);
       }
     }
 
-    if (!data) {
+    if (!result) {
       return NextResponse.json(
-        { error: `AI Kurator sedang sibuk. (${errors.join(', ')})` },
+        { error: `AI Kurator sedang sibuk. (${errors.join(", ")})` },
         { status: 503 }
       );
     }
 
-    const cleanJson = data.choices[0].message.content
-      .replace(/<think>[\s\S]*?<\/think>/g, '')
-      .replace(/```json|```/g, '')
-      .trim();
-
-    const result = JSON.parse(cleanJson);
     result._provider = usedProvider;
     return NextResponse.json(result);
   } catch (error) {
