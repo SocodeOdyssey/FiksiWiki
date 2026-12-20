@@ -95,7 +95,7 @@ export async function POST(req: Request) {
     const providers: { name: string; url: string; apiKey?: string; model: string; headers: Record<string, string>; jsonMode: boolean }[] = [
       {
         name: 'OpenRouter (Gemini 2.5 Flash)',
-        url: 'https://openrouter.ai',
+        url: 'https://openrouter.ai/api/v1/chat/completions',
         apiKey: process.env.OPENROUTER_API_KEY,
         model: 'google/gemini-2.5-flash',
         headers: { 'HTTP-Referer': 'https://vercel.app', 'X-Title': 'FiksiWiki Curator' },
@@ -103,7 +103,7 @@ export async function POST(req: Request) {
       },
       {
         name: 'OpenRouter (Free Router)',
-        url: 'https://openrouter.ai',
+        url: 'https://openrouter.ai/api/v1/chat/completions',
         apiKey: process.env.OPENROUTER_API_KEY,
         model: 'openrouter/free',
         headers: { 'HTTP-Referer': 'https://vercel.app', 'X-Title': 'FiksiWiki Curator' },
@@ -111,7 +111,7 @@ export async function POST(req: Request) {
       },
       {
         name: 'GitHub Models (GPT-4.1)',
-        url: 'https://github.ai',
+        url: 'https://models.github.ai/inference/chat/completions',
         apiKey: process.env.GITHUB_TOKEN,
         model: 'openai/gpt-4.1',
         headers: {},
@@ -119,7 +119,7 @@ export async function POST(req: Request) {
       },
       {
         name: 'GitHub Models (Llama 3.3 70B)',
-        url: 'https://github.ai',
+        url: 'https://models.github.ai/inference/chat/completions',
         apiKey: process.env.GITHUB_TOKEN,
         model: 'meta/llama-3.3-70b-instruct',
         headers: {},
@@ -127,7 +127,7 @@ export async function POST(req: Request) {
       },
       {
         name: 'Groq (Qwen 3 32B)',
-        url: 'https://groq.com',
+        url: 'https://api.groq.com/openai/v1/chat/completions',
         apiKey: process.env.GROQ_API_KEY,
         model: 'qwen/qwen3-32b',
         headers: {},
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
       },
       {
         name: 'Groq (Llama 3.1 8B)',
-        url: 'https://groq.com',
+        url: 'https://api.groq.com/openai/v1/chat/completions',
         apiKey: process.env.GROQ_API_KEY,
         model: 'llama-3.1-8b-instant',
         headers: {},

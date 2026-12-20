@@ -124,7 +124,7 @@ export async function POST(req: Request) {
     const providers: ProviderConfig[] = [
       {
         name: 'OpenRouter (Gemini 2.5 Flash)',
-        url: 'https://openrouter.ai',
+        url: 'https://openrouter.ai/api/v1/chat/completions',
         apiKey: process.env.OPENROUTER_API_KEY,
         model: 'google/gemini-2.5-flash',
         extraHeaders: {
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
       },
       {
         name: 'OpenRouter (Free Router)',
-        url: 'https://openrouter.ai',
+        url: 'https://openrouter.ai/api/v1/chat/completions',
         apiKey: process.env.OPENROUTER_API_KEY,
         model: 'openrouter/free',
         extraHeaders: {
@@ -146,28 +146,28 @@ export async function POST(req: Request) {
       },
       {
         name: 'GitHub Models (GPT-4.1)',
-        url: 'https://github.ai',
+        url: 'https://models.github.ai/inference/chat/completions',
         apiKey: process.env.GITHUB_TOKEN,
         model: 'openai/gpt-4.1',
         supportsJsonFormat: true
       },
       {
         name: 'GitHub Models (Llama 3.3 70B)',
-        url: 'https://github.ai',
+        url: 'https://models.github.ai/inference/chat/completions',
         apiKey: process.env.GITHUB_TOKEN,
         model: 'meta/llama-3.3-70b-instruct',
         supportsJsonFormat: true
       },
       {
         name: 'Groq (Qwen 3 32B)',
-        url: 'https://groq.com',
+        url: 'https://api.groq.com/openai/v1/chat/completions',
         apiKey: process.env.GROQ_API_KEY,
         model: 'qwen/qwen3-32b',
         supportsJsonFormat: true
       },
       {
         name: 'Groq (Llama 3.1 8B)',
-        url: 'https://groq.com',
+        url: 'https://api.groq.com/openai/v1/chat/completions',
         apiKey: process.env.GROQ_API_KEY,
         model: 'llama-3.1-8b-instant',
         supportsJsonFormat: true
