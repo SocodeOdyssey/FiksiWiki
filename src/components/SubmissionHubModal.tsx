@@ -156,8 +156,8 @@ export default function SubmissionHubModal({
       setErrorMsg("Silakan login terlebih dahulu sebelum mengajukan profil.");
       return;
     }
-    if (!profileImg) {
-      setErrorMsg("Foto / Gambar Profil Karakter wajib diunggah sebelum melanjutkan!");
+    if (!profileImg.trim()) {
+      setErrorMsg("Foto / Gambar Profil atau URL Media wajib diisi sebelum melanjutkan!");
       return;
     }
 
@@ -182,7 +182,7 @@ export default function SubmissionHubModal({
         author_id: currentUser.id,
         author_username: submitterSocial.trim() || currentUser.username,
         submitter_social: submitterSocial.trim(),
-        profile_img: profileImg,
+        profile_img: profileImg.trim(),
         dfns: dfns.trim(),
         dmg: dmg.trim(),
         speed: speed.trim(),
@@ -194,7 +194,7 @@ export default function SubmissionHubModal({
         pola_pikir: polaPikir.trim(),
         strategi_sering: strategiSering.trim(),
         strategi_1x: strategi1x.trim(),
-        visual_proofs: visualProofs.filter((p) => p.claim.trim() || p.media_url),
+        visual_proofs: visualProofs.filter((p) => p.claim.trim() || p.media_url.trim()),
         eq_standar: eqStandar.trim(),
         eq_situasional: eqSituasional.trim(),
         eq_wajib: eqWajib.trim(),
@@ -309,9 +309,9 @@ export default function SubmissionHubModal({
           </div>
         ) : activeTab === "character" ? (
           <form onSubmit={handleTriggerSubmitCharacter} className="space-y-4">
-            <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-dashed border-emerald-500/60">
-              <label className="block text-xs font-bold text-emerald-400 mb-2">
-                Foto / Gambar Profil Karakter (Wajib) *
+            <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-dashed border-emerald-500/60 space-y-2.5">
+              <label className="block text-xs font-bold text-emerald-400">
+                Foto / Gambar Profil atau Link URL Media (Wajib) *
               </label>
               <div className="flex items-center gap-3">
                 {profileImg && (
@@ -324,7 +324,13 @@ export default function SubmissionHubModal({
                   className="text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30"
                 />
               </div>
-              {uploadingAvatar && <p className="text-[11px] text-emerald-400 mt-1">Mengunggah foto...</p>}
+              <AutoTextarea
+                value={profileImg}
+                onChange={setProfileImg}
+                placeholder="Atau tempel link URL gambar / media (https://...)"
+                minRows={1}
+              />
+              {uploadingAvatar && <p className="text-[11px] text-emerald-400">Mengunggah foto...</p>}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -430,7 +436,7 @@ export default function SubmissionHubModal({
 
             <div className="space-y-2 border border-zinc-800 rounded-xl p-3 bg-zinc-900/40">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-emerald-400">Bukti Visual / Teks Klaim</label>
+                <label className="text-xs font-bold text-emerald-400">Bukti Visual / Link URL Media / Teks Klaim</label>
                 <button
                   type="button"
                   onClick={() => setVisualProofs([...visualProofs, { claim: "", media_url: "" }])}
@@ -449,6 +455,16 @@ export default function SubmissionHubModal({
                       setVisualProofs(copy);
                     }}
                     placeholder={`Klaim bukti #${idx + 1}`}
+                    minRows={1}
+                  />
+                  <AutoTextarea
+                    value={item.media_url}
+                    onChange={(val) => {
+                      const copy = [...visualProofs];
+                      copy[idx].media_url = val;
+                      setVisualProofs(copy);
+                    }}
+                    placeholder="Link URL media / gambar / video bukti (https://...)"
                     minRows={1}
                   />
                   <input
