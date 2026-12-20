@@ -129,7 +129,7 @@ export function CharacterDetailModal({
           <h3 className="text-sm font-bold text-emerald-400">Powers & Abilities (Bab V)</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <div className="p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
-              <div className="font-bold text-zinc-300 mb-1">Fisik & Teknis</div>
+              <div className="font-bold text-zinc-300 mb-1">Kemampuan Utama</div>
               <p className="text-zinc-400 whitespace-pre-line">{character.abilities_fisik || "-"}</p>
             </div>
             <div className="p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
@@ -192,7 +192,7 @@ export function CharacterDetailModal({
         {(standar || duel || (character.interview_transcript && character.interview_transcript.length > 0)) && (
           <div className="space-y-3 border-t border-zinc-800 pt-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-emerald-400">🎙️ Arsip Wawancara AI Kurator (# Standar & # Untuk Duel)</h3>
+              <h3 className="text-sm font-bold text-emerald-400">⚔️ Karakteristik Bertarung & Arsip Kurator</h3>
               {character.interview_transcript && character.interview_transcript.length > 0 && (
                 <button
                   type="button"

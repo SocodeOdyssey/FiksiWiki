@@ -80,6 +80,10 @@ export default function SubmissionHubModal({
   const [abilitiesFisik, setAbilitiesFisik] = useState("");
   const [abilitiesElemen, setAbilitiesElemen] = useState("");
   const [abilitiesHax, setAbilitiesHax] = useState("");
+  const [sifatKarakter, setSifatKarakter] = useState("");
+  const [polaPikir, setPolaPikir] = useState("");
+  const [strategiSering, setStrategiSering] = useState("");
+  const [strategi1x, setStrategi1x] = useState("");
   const [visualProofs, setVisualProofs] = useState<VisualProofItem[]>([
     { claim: "", media_url: "" },
   ]);
@@ -155,6 +159,10 @@ export default function SubmissionHubModal({
     abilities_fisik: abilitiesFisik,
     abilities_elemen: abilitiesElemen,
     abilities_hax: abilitiesHax,
+    sifat_karakter: sifatKarakter,
+    pola_pikir: polaPikir,
+    strategi_sering: strategiSering,
+    strategi_1x: strategi1x,
     bukti_teks: visualProofs.map((p, i) => `[Bukti ${i + 1}] ${p.claim}`).join("\n"),
     equipment_standar: eqStandar,
     equipment_situasional: eqSituasional,
@@ -229,7 +237,16 @@ export default function SubmissionHubModal({
       catatan_tambahan: catatanTambahan.trim(),
       visual_proofs: visualProofs.filter((p) => p.claim.trim() || p.media_url),
       interview_transcript: transcript,
-      interview_summary: summary || {},
+      interview_summary: {
+        standar: summary?.standar || { ketahanan: dfns, kecepatan: speed, kerusakan: dmg, equipment_standar: eqStandar },
+        duel: {
+          sifat_karakter: sifatKarakter.trim() || summary?.duel?.sifat_karakter || "-",
+          pola_pikir: polaPikir.trim() || summary?.duel?.pola_pikir || "-",
+          strategi_sering: strategiSering.trim() || summary?.duel?.strategi_sering || "-",
+          strategi_1x: strategi1x.trim() || summary?.duel?.strategi_1x || "-",
+          kelemahan_fatal: kelemahan.trim() || summary?.duel?.kelemahan_fatal || "-",
+        },
+      },
       ai_admin_notes: adminNotes || {},
       ai_summary: adminNotes || {},
       submission_status: "PENDING_FOUNDER",
@@ -485,18 +502,42 @@ export default function SubmissionHubModal({
             </div>
 
             <div className="space-y-3 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
-              <div className="text-xs font-bold text-emerald-400">Powers & Abilities (Bab V)</div>
+              <div className="text-xs font-bold text-emerald-400">Powers & Abilities</div>
               <div>
-                <label className="block text-xs text-zinc-300 mb-1">1. Kemampuan Fisik & Teknis</label>
-                <AutoTextarea value={abilitiesFisik} onChange={setAbilitiesFisik} placeholder="Bela diri, regenerasi, refleks..." minRows={1} />
+                <label className="block text-xs text-zinc-300 mb-1">Kemampuan Utama (Fisik, Elemen & Teknis) *</label>
+                <AutoTextarea value={abilitiesFisik} onChange={setAbilitiesFisik} placeholder="Tuliskan seluruh kemampuan fisik, bela diri, sihir, atau manipulasi elemen secara ringkas..." minRows={2} required />
               </div>
               <div>
-                <label className="block text-xs text-zinc-300 mb-1">2. Manipulasi Elemen & Energi</label>
-                <AutoTextarea value={abilitiesElemen} onChange={setAbilitiesElemen} placeholder="Api, petir, sihir, aura..." minRows={1} />
+                <label className="block text-xs text-zinc-400 mb-1">Hax & Resistensi (Opsional — sertakan syarat & batas skala)</label>
+                <AutoTextarea value={abilitiesHax} onChange={setAbilitiesHax} placeholder="Opsional: manipulasi waktu/ruang/jiwa, negation, serta bukti resistensi..." minRows={1} />
+              </div>
+            </div>
+
+            <div className="space-y-3 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
+              <div className="text-xs font-bold text-emerald-400">Karakteristik Bertarung</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-zinc-300 mb-1">Sifat Karakter *</label>
+                  <AutoTextarea value={sifatKarakter} onChange={setSifatKarakter} placeholder="Agresif, tenang, arogan, berhati-hati..." minRows={1} required />
+                </div>
+                <div>
+                  <label className="block text-xs text-zinc-300 mb-1">Pola Pikir Karakter *</label>
+                  <AutoTextarea value={polaPikir} onChange={setPolaPikir} placeholder="Cara membaca situasi & merespons ancaman..." minRows={1} required />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-zinc-300 mb-1">Strategi yang Sering Dipakai *</label>
+                  <AutoTextarea value={strategiSering} onChange={setStrategiSering} placeholder="Pola serangan pembuka & kombo andalan..." minRows={1} required />
+                </div>
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">Strategi yang 1x Dipakai (Opsional)</label>
+                  <AutoTextarea value={strategi1x} onChange={setStrategi1x} placeholder="Kartu truf / jurus pamungkas berisiko tinggi + konsekuensinya..." minRows={1} />
+                </div>
               </div>
               <div>
-                <label className="block text-xs text-zinc-300 mb-1">3. Hax & Resistensi (Sertakan syarat/batas skala)</label>
-                <AutoTextarea value={abilitiesHax} onChange={setAbilitiesHax} placeholder="Manipulasi ruang/waktu/jiwa..." minRows={1} />
+                <label className="block text-xs text-zinc-300 mb-1">Kelemahan Fatal & Kondisi Kekalahan *</label>
+                <AutoTextarea value={kelemahan} onChange={setKelemahan} placeholder="Celah spesifik, pantangan, atau syarat mutlak kekalahan..." minRows={1} required />
               </div>
             </div>
             <div className="space-y-3 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
@@ -561,15 +602,9 @@ export default function SubmissionHubModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">Jangkauan *</label>
-                <AutoTextarea value={jangkauan} onChange={setJangkauan} placeholder="Jarak dekat / Satu distrik" minRows={1} required />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">Kelemahan *</label>
-                <AutoTextarea value={kelemahan} onChange={setKelemahan} placeholder="Kelemahan fisik / syarat jurus" minRows={1} required />
-              </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-300 mb-1">Jangkauan *</label>
+              <AutoTextarea value={jangkauan} onChange={setJangkauan} placeholder="Jarak dekat / Satu distrik / Lintas realitas" minRows={1} required />
             </div>
 
             <div>
