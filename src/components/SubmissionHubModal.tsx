@@ -150,6 +150,7 @@ export default function SubmissionHubModal({
 
   const buildCharacterPayload = () => ({
     name,
+    image_url: profileImg,
     verse_name: verseName,
     category,
     submitter_social: submitterSocial,
@@ -439,12 +440,21 @@ export default function SubmissionHubModal({
                   </div>
                 )}
                 <div className="flex-1">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleAvatarUpload}
-                    className="text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500 file:text-white"
-                  />
+                  <div className="space-y-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarUpload}
+                      className="text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500 file:text-white"
+                    />
+                    <input
+                      type="url"
+                      value={profileImg}
+                      onChange={(e) => setProfileImg(e.target.value)}
+                      placeholder="Atau tempel link URL foto profil karakter..."
+                      className="w-full bg-zinc-900 border border-zinc-700 focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 outline-none"
+                    />
+                  </div>
                   {uploadingAvatar && <p className="text-[11px] text-emerald-400 mt-1">Mengunggah foto...</p>}
                 </div>
               </div>
