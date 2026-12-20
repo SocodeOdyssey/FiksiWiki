@@ -179,15 +179,23 @@ export default function HomePage() {
                   )}
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
-                  <button type="button" onClick={handleLogout} className="text-[#EAE8E3]/55 underline underline-offset-4 hover:text-white">Keluar</button>
-                  {founder && (
-                    <button
-                      type="button"
-                      onClick={() => setQueueOpen(true)}
-                      className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-[11px] font-bold shadow"
-                    >
-                      ★ Antrean Submission ({pendingChars.length + pendingVerses.length})
-                    </button>
+                  {(() => {
+                    const totalPending = pendingChars.length + pendingVerses.length;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setQueueOpen(true)}
+                        className="relative px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-[10px] font-bold shadow"
+                      >
+                        ★ Submission
+                        {totalPending > 0 && (
+                          <span className="absolute -top-2 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center border border-[#0A0A0A]">
+                            {totalPending}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })()}
                   )}
                 </div>
               </>
