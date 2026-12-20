@@ -302,12 +302,7 @@ export default function SubmissionHubModal({
             <h2 className="text-lg font-bold tracking-tight text-emerald-400">± Form Pengajuan VS-AFOCS</h2>
             <p className="text-xs text-zinc-400">Edisi Revisi ke-10 • Format Standar Bab VI</p>
           </div>
-          <button
-            onClick={onClose}
-            className="text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-xs"
-          >
-            Tutup ✕
-          </button>
+          <button onClick={onClose} aria-label="Tutup" className="text-zinc-400 hover:text-white text-lg leading-none p-1">✕</button>
         </div>
 
         {!interviewOpen && (

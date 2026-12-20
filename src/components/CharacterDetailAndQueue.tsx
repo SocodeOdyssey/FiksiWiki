@@ -65,12 +65,7 @@ export function CharacterDetailModal({
           <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-400">
             Arsip Profil Karakter • VS-AFOCS
           </span>
-          <button
-            onClick={onClose}
-            className="text-xs px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-700 hover:text-white text-zinc-400"
-          >
-            Tutup ✕
-          </button>
+          <button onClick={onClose} aria-label="Tutup" className="text-zinc-400 hover:text-white text-lg leading-none p-1">✕</button>
         </div>
 
         {/* Infobox Header: Foto + Tier Final + Identitas */}
@@ -331,12 +326,7 @@ export function FounderQueueModal({
               {pendingChars.length} Karakter & {pendingVerses.length} Verse menunggu penetapan Tier Final
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="text-xs px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300"
-          >
-            Tutup ✕
-          </button>
+          <button onClick={onClose} aria-label="Tutup" className="text-zinc-400 hover:text-white text-lg leading-none p-1">✕</button>
         </div>
 
         <div className="space-y-3">
