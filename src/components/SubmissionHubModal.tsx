@@ -65,10 +65,12 @@ export default function SubmissionHubModal({
 }: SubmissionHubModalProps) {
   const [activeTab, setActiveTab] = useState<"character" | "verse">(defaultTab);
   const [submitting, setSubmitting] = useState(false);
+  const [submittedConfirmation, setSubmittedConfirmation] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
   const [profileImg, setProfileImg] = useState("");
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
   const [name, setName] = useState("");
   const [verseName, setVerseName] = useState("");
   const [category, setCategory] = useState<"OC" | "Story" | "Non-Story" | "Populer" | "Parodi">("OC");
@@ -99,17 +101,13 @@ export default function SubmissionHubModal({
   const [vHierarki, setVHierarki] = useState("");
   const [vTokoh, setVTokoh] = useState("");
 
-  const [interviewOpen, setInterviewOpen] = useState(false);
-  const [interviewLoading, setInterviewLoading] = useState(false);
-  const [chatHistory, setChatHistory] = useState<{ role: "assistant" | "user"; content: string }[]>([]);
-  const [userReply, setUserReply] = useState("");
-  const [interviewDone, setInterviewDone] = useState(false);
   const [openAbilities, setOpenAbilities] = useState(true);
 
   if (!isOpen) return null;
 
   const uploadToSupabase = async (file: File, folder: string): Promise<string> => {
-    const supabase = getSupabase(); if (!supabase) throw new Error("Koneksi database belum siap");
+    const supabase = getSupabase();
+    if (!supabase) throw new Error("Koneksi database belum siap");
     const ext = file.name.split(".").pop() || "png";
     const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const { error } = await supabase.storage.from("fiksiwiki-media").upload(filePath, file);
@@ -121,13 +119,13 @@ export default function SubmissionHubModal({
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadingAvatar(true);
+    setErrorMsg("");
     try {
-      setUploadingAvatar(true);
-      setErrorMsg("");
-      const url = await uploadToSupabase(file, "avatars");
+      const url = await uploadToSupabase(file, "profiles");
       setProfileImg(url);
     } catch (err: any) {
-      setErrorMsg(err.message);
+      setErrorMsg(err.message || "Gagal mengunggah foto profil");
     } finally {
       setUploadingAvatar(false);
     }
@@ -136,133 +134,24 @@ export default function SubmissionHubModal({
   const handleProofUpload = async (idx: number, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const copy = [...visualProofs];
+    copy[idx].uploading = true;
+    setVisualProofs(copy);
     try {
-      setVisualProofs((prev) => prev.map((item, i) => (i === idx ? { ...item, uploading: true } : item)));
       const url = await uploadToSupabase(file, "proofs");
-      setVisualProofs((prev) =>
-        prev.map((item, i) => (i === idx ? { ...item, media_url: url, uploading: false } : item))
-      );
+      copy[idx].media_url = url;
     } catch (err: any) {
-      setErrorMsg(err.message);
-      setVisualProofs((prev) => prev.map((item, i) => (i === idx ? { ...item, uploading: false } : item)));
-    }
-  };
-
-  const buildCharacterPayload = () => ({
-    name,
-    image_url: profileImg,
-    verse_name: verseName,
-    category,
-    submitter_social: submitterSocial,
-    dfns,
-    dmg,
-    speed,
-    deskripsi,
-    abilities_fisik: abilitiesFisik,
-    abilities_elemen: abilitiesElemen,
-    abilities_hax: abilitiesHax,
-    sifat_karakter: sifatKarakter,
-    pola_pikir: polaPikir,
-    strategi_sering: strategiSering,
-    strategi_1x: strategi1x,
-    bukti_teks: visualProofs.map((p, i) => `[Bukti ${i + 1}] ${p.claim}${p.media_url ? ` (URL Media: ${p.media_url})` : ""}`).join("\n"),
-    equipment_standar: eqStandar,
-    equipment_situasional: eqSituasional,
-    equipment_wajib: eqWajib,
-    jangkauan,
-    kelemahan,
-    catatan_tambahan: catatanTambahan,
-  });
-
-  const runCuratorInterview = async (updatedMessages: { role: "assistant" | "user"; content: string }[]) => {
-    setInterviewLoading(true);
-    setErrorMsg("");
-    try {
-      const res = await fetch("/api/curator-interview", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          formData: buildCharacterPayload(),
-          messages: updatedMessages,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal menghubungi AI Kurator");
-
-      const nextHistory = [
-        ...updatedMessages,
-        { role: "assistant" as const, content: data.curator_message },
-      ];
-      setChatHistory(nextHistory);
-
-      if (data.is_complete && !data.has_violation) {
-        setInterviewDone(true);
-        await saveCharacterToQueue(nextHistory, data.interview_summary, data.ai_admin_notes);
-      }
-    } catch (err: any) {
-      setErrorMsg(err.message);
+      setErrorMsg(err.message || "Gagal mengunggah bukti visual");
     } finally {
-      setInterviewLoading(false);
-    }
-  };
-
-  const saveCharacterToQueue = async (
-    transcript: { role: string; content: string }[],
-    summary: any,
-    adminNotes: any
-  ) => {
-    if (!currentUser) return;
-    const supabase = getSupabase(); if (!supabase) throw new Error("Koneksi database belum siap");
-    const { error } = await supabase.from("characters").insert({
-      author_id: currentUser.id,
-      author_username: submitterSocial.trim() || currentUser.username,
-      name: name.trim(),
-      verse_name: verseName.trim() || "Independent / OC",
-      category,
-      claimed_tier: "Menunggu Tier Final Founder",
-      final_tier: null,
-      image_url: profileImg,
-      submitter_social: submitterSocial.trim(),
-      dfns: dfns.trim(),
-      dmg: dmg.trim(),
-      speed: speed.trim(),
-      deskripsi: deskripsi.trim(),
-      abilities_fisik: abilitiesFisik.trim(),
-      abilities_elemen: abilitiesElemen.trim(),
-      abilities_hax: abilitiesHax.trim(),
-      bukti_teks: visualProofs.map((p) => `• ${p.claim}`).join("\n"),
-      equipment_standar: eqStandar.trim(),
-      equipment_situasional: eqSituasional.trim(),
-      equipment_wajib: eqWajib.trim(),
-      jangkauan: jangkauan.trim(),
-      kelemahan: kelemahan.trim(),
-      catatan_tambahan: catatanTambahan.trim(),
-      visual_proofs: visualProofs.filter((p) => p.claim.trim() || p.media_url),
-      interview_transcript: transcript,
-      interview_summary: {
-        standar: summary?.standar || { ketahanan: dfns, kecepatan: speed, kerusakan: dmg, equipment_standar: eqStandar },
-        duel: {
-          sifat_karakter: sifatKarakter.trim() || summary?.duel?.sifat_karakter || "-",
-          pola_pikir: polaPikir.trim() || summary?.duel?.pola_pikir || "-",
-          strategi_sering: strategiSering.trim() || summary?.duel?.strategi_sering || "-",
-          strategi_1x: strategi1x.trim() || summary?.duel?.strategi_1x || "-",
-          kelemahan_fatal: kelemahan.trim() || summary?.duel?.kelemahan_fatal || "-",
-        },
-      },
-      ai_admin_notes: adminNotes || {},
-      ai_summary: adminNotes || {},
-      submission_status: "PENDING_FOUNDER",
-    });
-
-    if (error) {
-      setErrorMsg(`Gagal menyimpan ke antrean Founder: ${error.message}`);
-    } else if (onSuccess) {
-      onSuccess();
+      copy[idx].uploading = false;
+      setVisualProofs([...copy]);
     }
   };
 
   const handleTriggerSubmitCharacter = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg("");
+
     if (!currentUser) {
       setErrorMsg("Silakan login terlebih dahulu sebelum mengajukan profil.");
       return;
@@ -271,19 +160,59 @@ export default function SubmissionHubModal({
       setErrorMsg("Foto / Gambar Profil Karakter wajib diunggah sebelum melanjutkan!");
       return;
     }
-    setInterviewOpen(true);
-    setInterviewDone(false);
-    setChatHistory([]);
-    await runCuratorInterview([]);
-  };
 
-  const handleSendInterviewReply = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!userReply.trim() || interviewLoading) return;
-    const updated = [...chatHistory, { role: "user" as const, content: userReply.trim() }];
-    setChatHistory(updated);
-    setUserReply("");
-    await runCuratorInterview(updated);
+    setSubmitting(true);
+    try {
+      const supabase = getSupabase();
+      if (!supabase) throw new Error("Koneksi database belum siap");
+
+      const { count, error: countError } = await supabase
+        .from("characters")
+        .select("id", { count: "exact", head: true })
+        .eq("author_id", currentUser.id);
+
+      if (!countError && typeof count === "number" && count >= 3) {
+        throw new Error("Batas maksimal 3 penyerahan ke Founder telah tercapai.");
+      }
+
+      const { error } = await supabase.from("characters").insert({
+        name: name.trim(),
+        verse_name: verseName.trim(),
+        category,
+        author_id: currentUser.id,
+        author_username: submitterSocial.trim() || currentUser.username,
+        submitter_social: submitterSocial.trim(),
+        profile_img: profileImg,
+        dfns: dfns.trim(),
+        dmg: dmg.trim(),
+        speed: speed.trim(),
+        deskripsi: deskripsi.trim(),
+        abilities_fisik: abilitiesFisik.trim(),
+        abilities_elemen: abilitiesElemen.trim(),
+        abilities_hax: abilitiesHax.trim(),
+        sifat_karakter: sifatKarakter.trim(),
+        pola_pikir: polaPikir.trim(),
+        strategi_sering: strategiSering.trim(),
+        strategi_1x: strategi1x.trim(),
+        visual_proofs: visualProofs.filter((p) => p.claim.trim() || p.media_url),
+        eq_standar: eqStandar.trim(),
+        eq_situasional: eqSituasional.trim(),
+        eq_wajib: eqWajib.trim(),
+        jangkauan: jangkauan.trim(),
+        kelemahan: kelemahan.trim(),
+        catatan_tambahan: catatanTambahan.trim(),
+        submission_status: "PENDING_FOUNDER",
+      });
+
+      if (error) throw new Error(error.message);
+
+      setSubmittedConfirmation(true);
+      if (onSuccess) onSuccess();
+    } catch (err: any) {
+      setErrorMsg(err.message || "Gagal mengirim pengajuan.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleSubmitVerse = async (e: React.FormEvent) => {
@@ -292,7 +221,8 @@ export default function SubmissionHubModal({
     setSubmitting(true);
     setErrorMsg("");
     try {
-      const supabase = getSupabase(); if (!supabase) throw new Error("Koneksi database belum siap");
+      const supabase = getSupabase();
+      if (!supabase) throw new Error("Koneksi database belum siap");
       const { error } = await supabase.from("verses").insert({
         name: vName.trim(),
         author_id: currentUser.id,
@@ -303,9 +233,8 @@ export default function SubmissionHubModal({
         submission_status: "PENDING_FOUNDER",
       });
       if (error) throw new Error(error.message);
-      alert("Pengajuan Verse berhasil dikirim ke Antrean Founder!");
+      setSubmittedConfirmation(true);
       if (onSuccess) onSuccess();
-      onClose();
     } catch (err: any) {
       setErrorMsg(err.message);
     } finally {
@@ -321,10 +250,19 @@ export default function SubmissionHubModal({
             <h2 className="text-lg font-bold tracking-tight text-emerald-400">± Form Pengajuan VS-AFOCS</h2>
             <p className="text-xs text-zinc-400">Edisi Revisi ke-10 • Format Standar Bab VI</p>
           </div>
-          <button onClick={onClose} aria-label="Tutup" className="text-zinc-400 hover:text-white text-lg leading-none p-1">✕</button>
+          <button
+            onClick={() => {
+              setSubmittedConfirmation(false);
+              onClose();
+            }}
+            aria-label="Tutup"
+            className="text-zinc-400 hover:text-white text-lg leading-none p-1"
+          >
+            ✕
+          </button>
         </div>
 
-        {!interviewOpen && (
+        {!submittedConfirmation && (
           <div className="grid grid-cols-2 gap-2 p-1 bg-zinc-900 rounded-xl border border-zinc-800 mb-5">
             <button
               type="button"
@@ -353,329 +291,241 @@ export default function SubmissionHubModal({
           </div>
         )}
 
-        {interviewOpen ? (
-          <div className="space-y-4">
-            <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-700/50">
-              <h3 className="text-sm font-bold text-emerald-400">🎙️ Sesi Wawancara AI Kurator FiksiWiki</h3>
-              <p className="text-xs text-zinc-300 mt-1">
-                AI Kurator memverifikasi plothole serta menggali <b># Standar</b> & <b># Untuk Duel</b> sebelum masuk antrean Founder.
-              </p>
-            </div>
-
-            <div className="space-y-3 max-h-[50vh] overflow-y-auto p-3 rounded-xl bg-zinc-900/70 border border-zinc-800">
-              {chatHistory.map((msg, i) => (
-                <div
-                  key={i}
-                  className={`p-3 rounded-xl text-xs sm:text-sm whitespace-pre-line ${
-                    msg.role === "assistant"
-                      ? "bg-zinc-800/90 border border-zinc-700 text-zinc-100"
-                      : "bg-emerald-500/15 border border-emerald-500/40 text-emerald-100 ml-6"
-                  }`}
-                >
-                  <div className="text-[10px] font-bold uppercase tracking-wider mb-1 opacity-70">
-                    {msg.role === "assistant" ? "AI Kurator VS-AFOCS" : "Jawaban Kreator"}
-                  </div>
-                  {msg.content}
-                </div>
-              ))}
-              {interviewLoading && (
-                <div className="text-xs text-emerald-400 animate-pulse p-2">
-                  AI Kurator sedang meninjau jawaban & memeriksa konsistensi narasi...
-                </div>
-              )}
-            </div>
-
-            {interviewDone ? (
-              <div className="p-4 rounded-xl bg-emerald-950/50 border border-emerald-700 text-emerald-200 space-y-3">
-                <p className="text-xs sm:text-sm font-semibold">
-                  ✅ Wawancara Selesai! Draf karakter beserta hasil tanya-jawab sudah masuk ke Antrean Founder.
-                </p>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="w-full py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-sm"
-                >
-                  Selesai & Kembali
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSendInterviewReply} className="space-y-2">
-                <AutoTextarea
-                  value={userReply}
-                  onChange={setUserReply}
-                  placeholder="Tulis jawaban wawancara secara jelas & bebas satuan metrik..."
-                  minRows={2}
-                />
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setInterviewOpen(false)}
-                    className="px-3 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs"
-                  >
-                    ← Edit Form
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={interviewLoading || !userReply.trim()}
-                    className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-white font-bold text-xs sm:text-sm"
-                  >
-                    Kirim Jawaban ke AI Kurator
-                  </button>
-                </div>
-              </form>
-            )}
+        {submittedConfirmation ? (
+          <div className="p-6 sm:p-8 rounded-none bg-zinc-900 border-2 border-emerald-500/80 text-center space-y-5">
+            <p className="text-sm sm:text-base font-semibold text-emerald-300 leading-relaxed">
+              Submission berhasil terkirim, tunggu Founder membuka sesi wawancara &amp; memberikan kode pembuatan profile
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmittedConfirmation(false);
+                onClose();
+              }}
+              className="px-6 py-2.5 rounded-none bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs sm:text-sm transition"
+            >
+              Tutup
+            </button>
           </div>
         ) : activeTab === "character" ? (
           <form onSubmit={handleTriggerSubmitCharacter} className="space-y-4">
             <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-dashed border-emerald-500/60">
-              <label className="block text-xs font-bold text-emerald-400 mb-1.5">
-                Gambar / Foto Profil Karakter (Wajib) *
+              <label className="block text-xs font-bold text-emerald-400 mb-2">
+                Foto / Gambar Profil Karakter (Wajib) *
               </label>
               <div className="flex items-center gap-3">
-                {profileImg ? (
-                  <img src={profileImg} alt="Preview" className="w-16 h-16 rounded-xl object-cover border border-zinc-700" />
-                ) : (
-                  <div className="w-16 h-16 rounded-xl bg-zinc-800 flex items-center justify-center text-[10px] text-zinc-500 text-center p-1">
-                    Belum ada foto
-                  </div>
+                {profileImg && (
+                  <img src={profileImg} alt="Preview" className="w-16 h-16 rounded-lg object-cover border border-emerald-500/50" />
                 )}
-                <div className="flex-1">
-                  <div className="space-y-2">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleAvatarUpload}
-                      className="text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500 file:text-white"
-                    />
-                    <input
-                      type="url"
-                      value={profileImg}
-                      onChange={(e) => setProfileImg(e.target.value)}
-                      placeholder="Atau tempel link URL foto profil karakter..."
-                      className="w-full bg-zinc-900 border border-zinc-700 focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 outline-none"
-                    />
-                  </div>
-                  {uploadingAvatar && <p className="text-[11px] text-emerald-400 mt-1">Mengunggah foto...</p>}
-                </div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                  className="text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30"
+                />
               </div>
+              {uploadingAvatar && <p className="text-[11px] text-emerald-400 mt-1">Mengunggah foto...</p>}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 mb-1">Nama Karakter *</label>
-                <AutoTextarea value={name} onChange={setName} placeholder="Contoh: Kaelen Voss" minRows={1} required />
+                <AutoTextarea value={name} onChange={setName} placeholder="Nama lengkap karakter" minRows={1} required />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">Asal Verse / Semesta *</label>
-                <AutoTextarea value={verseName} onChange={setVerseName} placeholder="Contoh: Kronik Retakan Langit" minRows={1} required />
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Nama Verse / Asal *</label>
+                <AutoTextarea value={verseName} onChange={setVerseName} placeholder="Asal verse / dunia" minRows={1} required />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">Kategori (Quick Select) *</label>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Kategori *</label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as any)}
-                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-zinc-100"
+                  className="w-full bg-zinc-900/90 border border-zinc-700 focus:border-emerald-500 rounded-lg px-3 py-2 text-sm text-zinc-100 outline-none"
                 >
-                  <option value="OC">OC (Original Character)</option>
-                  <option value="Story">Fiksi Story (Novel/Komik/Anime/Game)</option>
-                  <option value="Non-Story">Fiksi Non-Story (SCP/Arsip/Ilustrasi)</option>
-                  <option value="Populer">Karakter Fiksi Populer</option>
-                  <option value="Parodi">Fiksi Parodi / Fanmade</option>
+                  <option value="OC">OC</option>
+                  <option value="Story">Story</option>
+                  <option value="Non-Story">Non-Story</option>
+                  <option value="Populer">Populer</option>
+                  <option value="Parodi">Parodi</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">Nama Pengaju (Medsos Non-WA) *</label>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Akun Sosmed Pengaju *</label>
                 <AutoTextarea value={submitterSocial} onChange={setSubmitterSocial} placeholder="@username (TikTok / IG / Discord / X)" minRows={1} required />
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1">Deskripsi & Konteks Cerita *</label>
-              <AutoTextarea value={deskripsi} onChange={setDeskripsi} placeholder="Latar belakang cerita & fase wujud..." minRows={3} required />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">DFNS (Pertahanan)</label>
+                <AutoTextarea value={dfns} onChange={setDfns} placeholder="Ketahanan fisik/energi" minRows={1} />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">DMG (Daya Serang)</label>
+                <AutoTextarea value={dmg} onChange={setDmg} placeholder="Daya hancur serangan" minRows={1} />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Speed (Kecepatan)</label>
+                <AutoTextarea value={speed} onChange={setSpeed} placeholder="Kecepatan gerak/reaksi" minRows={1} />
+              </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-300 mb-1">Deskripsi / Latar Belakang *</label>
+              <AutoTextarea value={deskripsi} onChange={setDeskripsi} placeholder="Ringkasan latar belakang & lore karakter..." minRows={3} required />
+            </div>
+
+            <div className="border border-zinc-800 rounded-xl p-3 bg-zinc-900/40 space-y-3">
               <button
                 type="button"
                 onClick={() => setOpenAbilities(!openAbilities)}
-                className="w-full flex items-center justify-between text-left"
+                className="w-full flex items-center justify-between text-xs font-bold text-emerald-400"
               >
-                <span className="text-xs font-bold text-emerald-400">Powers & Abilities (DFNS, DMG, S)</span>
-                <span className="text-xs font-mono text-zinc-400">{openAbilities ? "▲" : "▼"}</span>
+                <span>Kemampuan &amp; Hax</span>
+                <span>{openAbilities ? "−" : "+"}</span>
               </button>
               {openAbilities && (
-                <div className="space-y-3 mt-3 pt-3 border-t border-zinc-800/80">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-zinc-300 mb-1">DFNS (Ketahanan) *</label>
-                      <AutoTextarea value={dfns} onChange={setDfns} placeholder="Objek nyata: Kebal Peluru" minRows={1} required />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-zinc-300 mb-1">DMG (Daya Hancur) *</label>
-                      <AutoTextarea value={dmg} onChange={setDmg} placeholder="Objek nyata: Tembok Beton" minRows={1} required />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-zinc-300 mb-1">S (Kecepatan) *</label>
-                      <AutoTextarea value={speed} onChange={setSpeed} placeholder="Fenomena: Petir Alami" minRows={1} required />
-                    </div>
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 mb-1">Fisik &amp; Bela Diri</label>
+                    <AutoTextarea value={abilitiesFisik} onChange={setAbilitiesFisik} placeholder="Teknik fisik, regenerasi, dll." minRows={2} />
                   </div>
                   <div>
-                    <label className="block text-xs text-zinc-300 mb-1">Kemampuan Utama (Fisik, Elemen & Teknis) *</label>
-                    <AutoTextarea value={abilitiesFisik} onChange={setAbilitiesFisik} placeholder="Tuliskan seluruh kemampuan fisik, bela diri, sihir, atau manipulasi elemen secara ringkas..." minRows={2} required />
+                    <label className="block text-[11px] text-zinc-400 mb-1">Elemen &amp; Energi</label>
+                    <AutoTextarea value={abilitiesElemen} onChange={setAbilitiesElemen} placeholder="Manipulasi elemen/energi..." minRows={2} />
                   </div>
                   <div>
-                    <label className="block text-xs text-zinc-400 mb-1">Hax & Resistensi (Opsional — sertakan syarat & batas skala)</label>
-                    <AutoTextarea value={abilitiesHax} onChange={setAbilitiesHax} placeholder="Opsional: manipulasi waktu/ruang/jiwa, negation, serta bukti resistensi..." minRows={1} />
+                    <label className="block text-[11px] text-zinc-400 mb-1">Hax / Kemampuan Khusus</label>
+                    <AutoTextarea value={abilitiesHax} onChange={setAbilitiesHax} placeholder="Manipulasi ruang/waktu, konsep, dll." minRows={2} />
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="space-y-3 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
-              <div className="text-xs font-bold text-emerald-400">Karakteristik Bertarung</div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-zinc-300 mb-1">Sifat Karakter *</label>
-                  <AutoTextarea value={sifatKarakter} onChange={setSifatKarakter} placeholder="Agresif, tenang, arogan, berhati-hati..." minRows={1} required />
-                </div>
-                <div>
-                  <label className="block text-xs text-zinc-300 mb-1">Pola Pikir Karakter *</label>
-                  <AutoTextarea value={polaPikir} onChange={setPolaPikir} placeholder="Cara membaca situasi & merespons ancaman..." minRows={1} required />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-zinc-300 mb-1">Strategi yang Sering Dipakai *</label>
-                  <AutoTextarea value={strategiSering} onChange={setStrategiSering} placeholder="Pola serangan pembuka & kombo andalan..." minRows={1} required />
-                </div>
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Strategi yang 1x Dipakai (Opsional)</label>
-                  <AutoTextarea value={strategi1x} onChange={setStrategi1x} placeholder="Kartu truf / jurus pamungkas berisiko tinggi + konsekuensinya..." minRows={1} />
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Sifat Karakter</label>
+                <AutoTextarea value={sifatKarakter} onChange={setSifatKarakter} placeholder="Kepribadian saat bertarung" minRows={2} />
               </div>
               <div>
-                <label className="block text-xs text-zinc-300 mb-1">Kelemahan Fatal & Kondisi Kekalahan *</label>
-                <AutoTextarea value={kelemahan} onChange={setKelemahan} placeholder="Celah spesifik, pantangan, atau syarat mutlak kekalahan..." minRows={1} required />
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Pola Pikir / Kecerdasan</label>
+                <AutoTextarea value={polaPikir} onChange={setPolaPikir} placeholder="Gaya analisis & pengambilan keputusan" minRows={2} />
               </div>
             </div>
-            <div className="space-y-3 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800">
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Strategi Sering Dipakai</label>
+                <AutoTextarea value={strategiSering} onChange={setStrategiSering} placeholder="Pola serangan/kombo utama" minRows={2} />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Strategi 1x / Situasional</label>
+                <AutoTextarea value={strategi1x} onChange={setStrategi1x} placeholder="Taktik darurat / sekali pakai" minRows={2} />
+              </div>
+            </div>
+
+            <div className="space-y-2 border border-zinc-800 rounded-xl p-3 bg-zinc-900/40">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-emerald-400">Bukti / Feats Visual (Klaim + Media)</span>
+                <label className="text-xs font-bold text-emerald-400">Bukti Visual / Teks Klaim</label>
                 <button
                   type="button"
                   onClick={() => setVisualProofs([...visualProofs, { claim: "", media_url: "" }])}
-                  className="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-300 font-semibold"
+                  className="text-[11px] px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-emerald-300"
                 >
                   + Tambah Bukti
                 </button>
               </div>
               {visualProofs.map((item, idx) => (
-                <div key={idx} className="p-2.5 rounded-lg bg-zinc-950 border border-zinc-800 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] text-zinc-400">
-                    <span>Bukti #{idx + 1}</span>
-                    {visualProofs.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => setVisualProofs(visualProofs.filter((_, i) => i !== idx))}
-                        className="text-red-400 hover:underline"
-                      >
-                        Hapus
-                      </button>
-                    )}
-                  </div>
+                <div key={idx} className="space-y-1.5 p-2 rounded-lg bg-zinc-950/60 border border-zinc-800">
                   <AutoTextarea
                     value={item.claim}
-                    onChange={(val) =>
-                      setVisualProofs(visualProofs.map((p, i) => (i === idx ? { ...p, claim: val } : p)))
-                    }
-                    placeholder="Tulis klaim feats / kutipan bab cerita..."
-                    minRows={2}
+                    onChange={(val) => {
+                      const copy = [...visualProofs];
+                      copy[idx].claim = val;
+                      setVisualProofs(copy);
+                    }}
+                    placeholder={`Klaim bukti #${idx + 1}`}
+                    minRows={1}
                   />
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => handleProofUpload(idx, e)}
-                        className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-zinc-800 file:text-zinc-200"
-                      />
-                      {item.uploading && <span className="text-[11px] text-emerald-400">Uploading...</span>}
-                      {item.media_url && <span className="text-[11px] text-emerald-400">✓ Media siap</span>}
-                    </div>
-                    <input
-                      type="url"
-                      value={item.media_url}
-                      onChange={(e) =>
-                        setVisualProofs(visualProofs.map((p, i) => (i === idx ? { ...p, media_url: e.target.value } : p)))
-                      }
-                      placeholder="Atau tempel link URL bukti gambar/sumber (Wikimedia, SCP, Wiki resmi, dll)..."
-                      className="w-full bg-zinc-900 border border-zinc-700 focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 outline-none"
-                    />
-                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleProofUpload(idx, e)}
+                    className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-zinc-800 file:text-zinc-200"
+                  />
+                  {item.uploading && <p className="text-[10px] text-emerald-400">Mengunggah...</p>}
+                  {item.media_url && <p className="text-[10px] text-emerald-400 truncate">✓ {item.media_url}</p>}
                 </div>
               ))}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">Senjata Standar (Opsional)</label>
-                <AutoTextarea value={eqStandar} onChange={setEqStandar} placeholder="Perlengkapan bawaan utama" minRows={1} />
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Perlengkapan Standar</label>
+                <AutoTextarea value={eqStandar} onChange={setEqStandar} placeholder="Senjata/item utama" minRows={1} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">Situasional (Pemicu o)</label>
-                <AutoTextarea value={eqSituasional} onChange={setEqSituasional} placeholder="Alat/kondisi bersyarat" minRows={1} />
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Perlengkapan Situasional</label>
+                <AutoTextarea value={eqSituasional} onChange={setEqSituasional} placeholder="Opsional" minRows={1} />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 mb-1">Perlengkapan Wajib</label>
-                <AutoTextarea value={eqWajib} onChange={setEqWajib} placeholder="Alat inti agar kekuatan aktif" minRows={1} />
+                <AutoTextarea value={eqWajib} onChange={setEqWajib} placeholder="Syarat aktif kemampuan" minRows={1} />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Jangkauan Serangan</label>
+                <AutoTextarea value={jangkauan} onChange={setJangkauan} placeholder="Jarak dekat/menengah/jauh" minRows={1} />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1">Kelemahan</label>
+                <AutoTextarea value={kelemahan} onChange={setKelemahan} placeholder="Batasan/kelemahan karakter" minRows={1} />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1">Jangkauan *</label>
-              <AutoTextarea value={jangkauan} onChange={setJangkauan} placeholder="Jarak dekat / Satu distrik / Lintas realitas" minRows={1} required />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1">Catatan Tambahan (Opsional)</label>
-              <AutoTextarea value={catatanTambahan} onChange={setCatatanTambahan} placeholder="Rincian Margin Ø0–Øn, fase tambahan..." minRows={1} />
+              <label className="block text-xs font-semibold text-zinc-300 mb-1">Catatan Tambahan</label>
+              <AutoTextarea value={catatanTambahan} onChange={setCatatanTambahan} placeholder="Info ekstra untuk Founder" minRows={2} />
             </div>
 
             <button
               type="submit"
-              disabled={uploadingAvatar}
-              className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition shadow-lg"
+              disabled={submitting || uploadingAvatar}
+              className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-zinc-950 font-bold text-sm transition"
             >
-              Submit &gt;&gt;
+              {submitting ? "Mengirim..." : "Submit >>"}
             </button>
           </form>
         ) : (
           <form onSubmit={handleSubmitVerse} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1">Nama Verse *</label>
-              <AutoTextarea value={vName} onChange={setVName} placeholder="Judul Semesta / Karya" minRows={1} required />
+              <label className="block text-xs font-semibold text-zinc-300 mb-1">Nama Verse / Kosmologi *</label>
+              <AutoTextarea value={vName} onChange={setVName} placeholder="Nama dunia/semesta" minRows={1} required />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1">Nama Pengaju (Medsos Non-WA) *</label>
-              <AutoTextarea value={vSocial} onChange={setVSocial} placeholder="@username (TikTok / IG / Discord / X)" minRows={1} required />
+              <label className="block text-xs font-semibold text-zinc-300 mb-1">Akun Sosmed Pengaju *</label>
+              <AutoTextarea value={vSocial} onChange={setVSocial} placeholder="@username" minRows={1} required />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1">Hierarki (Opsional)</label>
-              <AutoTextarea value={vHierarki} onChange={setVHierarki} placeholder="Susunan lapisan wadah eksistensi: (U) → (A) → (U²)" minRows={3} />
+              <label className="block text-xs font-semibold text-zinc-300 mb-1">Struktur / Hierarki Kosmologi *</label>
+              <AutoTextarea value={vHierarki} onChange={setVHierarki} placeholder="Penjelasan lapisan & skala verse" minRows={4} required />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1">Tokoh-tokoh</label>
-              <AutoTextarea value={vTokoh} onChange={setVTokoh} placeholder="Daftar karakter utama di dalam verse tersebut" minRows={2} />
+              <label className="block text-xs font-semibold text-zinc-300 mb-1">Tokoh Penting</label>
+              <AutoTextarea value={vTokoh} onChange={setVTokoh} placeholder="Daftar karakter utama di verse ini" minRows={2} />
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition"
+              className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-zinc-950 font-bold text-sm transition"
             >
-              {submitting ? "Mengirim..." : "Submit &gt;&gt;"}
+              {submitting ? "Mengirim..." : "Submit >>"}
             </button>
           </form>
         )}
