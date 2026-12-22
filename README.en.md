@@ -10,6 +10,8 @@
 
 ---
 
+> 📢 **OPEN FOR MAINTAINERS & CONTRIBUTORS:** **FiksiWiki** & the **VS-AFOCS System** are 100% Open-Source (MIT). If you are a *powerscaling* enthusiast, *lore* curator, or *developer* looking for a pure narrative alternative to *VS Battles Wiki (VSBW)* without math/physics scaling, this project is ready for you to adopt, maintain, and expand!
+
 ## ✨ Core Features
 
 1. **VS-AFOCS Narrative Tiering System:**

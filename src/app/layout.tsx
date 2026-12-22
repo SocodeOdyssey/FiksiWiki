@@ -9,8 +9,13 @@ const loraSerif = Lora({ variable: "--font-serif", subsets: ["latin"], weight: [
 export const viewport = { colorScheme: "dark" };
 
 export const metadata: Metadata = {
-  title: "FiksiWiki — Ensiklopedia Literasi Naratif",
-  description: "Arsip digital dan ensiklopedia literasi naratif murni berbasis sistem VS-AFOCS.",
+  title: "FiksiWiki (FvsW) — Open-Source Narrative Powerscaling & VS-AFOCS Tiering Wiki",
+  description: "Alternatif VS Battles Wiki (VSBW) berbasis literasi naratif murni tanpa matematika/fisika. Proyek Open-Source (MIT) mencari pengurus & kontributor baru.",
+  keywords: [
+    "FiksiWiki", "VS-AFOCS", "VSBW alternative", "VS Battles Wiki alternatif",
+    "powerscaling wiki", "narrative tiering system", "OC tiering",
+    "open source wiki", "nextjs supabase wiki", "karakter fiksi"
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
