@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { getSupabase } from "@/lib/supabase";
+import ArchivalProfileEditor from "@/components/ArchivalProfileEditor";
 
 interface AutoTextareaProps {
   value: string;
@@ -329,6 +330,21 @@ export default function SubmissionHubModal({
       setSubmitting(false);
     }
   };
+
+  if (unlockedChar && currentUser) {
+    return (
+      <ArchivalProfileEditor
+        unlockedChar={unlockedChar}
+        currentUser={currentUser}
+        onCancel={() => setUnlockedChar(null)}
+        onSuccess={(msg) => {
+          setUnlockedChar(null);
+          setSubmittedMsg(msg);
+          if (onSuccess) onSuccess();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
