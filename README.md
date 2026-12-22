@@ -37,6 +37,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 # FiksiWiki (FvsW) — Archival Character & Cosmology Database
 
+> 🌐 [Read in English](./README.en.md) | 📜 [VS-AFOCS Charter (EN)](./VS-AFOCS_CHARTER.en.md) | 📘 [Full Guide (EN)](./VS-AFOCS_GUIDE.en.md)
+
 **FiksiWiki** adalah platform ensiklopedia dan pengarsipan karakter, kosmologi (*verse*), serta komunitas diskusi/debat berbasis sistem literasi naratif murni (**VS-AFOCS Narrative System**).
 
 - **Pendiri / Founder:** XoxaMetraclov
