@@ -317,6 +317,19 @@ export function FounderQueueModal({
     }
   };
 
+  const handleCloseInterview = async (char: FullCharacterItem) => {
+    if (!confirm("Tutup sesi wawancara ini tanpa menerbitkan kode?")) return;
+    setBusyId(char.id);
+    const supabase = getSupabase();
+    if (!supabase) return;
+    await supabase
+      .from("characters")
+      .update({ submission_status: "PENDING_FOUNDER" })
+      .eq("id", char.id);
+    setBusyId(null);
+    onRefresh();
+  };
+
   // 2. Terbitkan Kode Khusus (Token Kertas Kosong)
   const handleIssueCode = async (char: FullCharacterItem) => {
     const randomCode = "FVSW-" + Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -465,8 +478,18 @@ export function FounderQueueModal({
                       onClick={() => handleSendInterview(c)}
                       className="px-3.5 py-2 rounded-lg bg-amber-600/80 hover:bg-amber-500 text-white font-semibold text-xs"
                     >
-                      💬 Kirim Wawancara
+                      {c.submission_status === "INTERVIEW" ? "💬 Kirim Balasan Sesi" : "💬 Buka Sesi Wawancara"}
                     </button>
+                    {c.submission_status === "INTERVIEW" && (
+                      <button
+                        type="button"
+                        disabled={busyId === c.id}
+                        onClick={() => handleCloseInterview(c)}
+                        className="px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold text-xs"
+                      >
+                        🔒 Tutup Sesi
+                      </button>
+                    )}
                     <button
                       type="button"
                       disabled={busyId === c.id}

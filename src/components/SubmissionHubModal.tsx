@@ -219,6 +219,8 @@ export default function SubmissionHubModal({
         submitter_social: submitterSocial.trim(),
         deskripsi: deskripsi.trim(),
         claimed_tier: "Menunggu Audit",
+        coin_cost: 1,
+        coin_reward: 0,
         dfns: "-",
         dmg: "-",
         speed: "-",

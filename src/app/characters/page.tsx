@@ -74,6 +74,9 @@ function CharactersContent() {
   const [showForm, setShowForm] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
   const [queueOpen, setQueueOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifReply, setNotifReply] = useState<Record<string, string>>({});
+  const [notifBusy, setNotifBusy] = useState<string | null>(null);
   const [selectedChar, setSelectedChar] = useState<FullCharacterItem | null>(null);
   const [pendingVerses, setPendingVerses] = useState<any[]>([]);
   const [founderInstant, setFounderInstant] = useState(false);
@@ -139,6 +142,30 @@ function CharactersContent() {
   }
 
   useEffect(() => { loadData(); }, []);
+
+  // Notifikasi aktif milik pengaju (Sesi Wawancara terbuka atau Kode Khusus terbit)
+  const myActiveNotifs = useMemo(() => {
+    if (!profile) return [];
+    return chars.filter(
+      (c) =>
+        c.author_id === profile.id &&
+        (c.submission_status === "INTERVIEW" || c.submission_status === "CODE_ISSUED")
+    ) as unknown as FullCharacterItem[];
+  }, [chars, profile]);
+
+  async function onReplySession(charItem: FullCharacterItem) {
+    const ans = (notifReply[charItem.id] || "").trim();
+    if (!ans) return;
+    setNotifBusy(charItem.id);
+    const sb = getSupabase();
+    if (sb) {
+      const updatedNote = (charItem.interview_note ? charItem.interview_note + "\n\n" : "") + "↳ Pengaju: " + ans;
+      await sb.from("characters").update({ interview_note: updatedNote }).eq("id", charItem.id);
+      setNotifReply({ ...notifReply, [charItem.id]: "" });
+      await loadData();
+    }
+    setNotifBusy(null);
+  }
 
   // 1. Antrean Tahap 1 (Pitching & Wawancara untuk Moderator/Founder)
   const pendingChars = useMemo(
@@ -262,14 +289,33 @@ function CharactersContent() {
           <Link href="/" className="hover:text-white">← Beranda</Link>
           <span>I. CHARACTER ARCHIVE</span>
           {profile ? (
-            <span className="text-[#EAE8E3]">
-              @{profile.username}
-              {founder ? (
-                <span className="text-emerald-300 font-bold">(Founder)</span>
-              ) : profile.is_moderator ? (
-                <span className="text-amber-300 font-bold">(Moderator)</span>
-              ) : null}
-            </span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setNotifOpen(true)}
+                aria-label="Notifikasi Sesi Wawancara"
+                className="relative p-1.5 rounded-lg border border-[#262626] bg-[#111111] hover:border-emerald-500/50 text-[#EAE8E3] transition"
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                {myActiveNotifs.length > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                  </span>
+                )}
+              </button>
+              <span className="text-[#EAE8E3]">
+                @{profile.username}
+                {founder ? (
+                  <span className="text-emerald-300 font-bold">(Founder)</span>
+                ) : profile.is_moderator ? (
+                  <span className="text-amber-300 font-bold">(Moderator)</span>
+                ) : null}
+              </span>
+            </div>
           ) : (
             <Link href="/auth" className="underline hover:text-white">Masuk</Link>
           )}
@@ -501,6 +547,98 @@ function CharactersContent() {
           </div>
         )}
       </div>
+
+      {notifOpen && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+          <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-lg max-h-[88vh] overflow-y-auto p-4 sm:p-5 shadow-2xl text-zinc-100 space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <div>
+                <h2 className="text-base font-bold text-amber-300">Notifikasi &amp; Sesi Kurasi</h2>
+                <p className="text-[11px] text-zinc-400">Sesi wawancara tetap terbuka hingga ditutup oleh Moderator/Founder.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNotifOpen(false)}
+                aria-label="Tutup"
+                className="text-zinc-400 hover:text-white text-lg leading-none p-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            {myActiveNotifs.length === 0 ? (
+              <p className="text-xs text-zinc-500 text-center py-6 border border-zinc-900 rounded-xl">
+                Belum ada sesi wawancara atau notifikasi aktif saat ini.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {myActiveNotifs.map((item) => (
+                  <div key={item.id} className="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-3 text-xs">
+                    <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
+                      <div>
+                        <span className="font-bold text-sm text-white">{item.name}</span>
+                        <span className="text-[11px] text-zinc-400 block">Verse: {item.verse_name}</span>
+                      </div>
+                      <span className={"px-2 py-0.5 text-[10px] font-mono rounded border " + (item.submission_status === "CODE_ISSUED" ? "bg-emerald-950 text-emerald-300 border-emerald-700/50" : "bg-amber-950 text-amber-300 border-amber-700/50")}>
+                        {item.submission_status === "CODE_ISSUED" ? "KODE TERBIT" : "SESI TERBUKA"}
+                      </span>
+                    </div>
+
+                    {item.interview_note && (
+                      <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 space-y-1 max-h-52 overflow-y-auto">
+                        <span className="text-[10px] font-mono uppercase text-amber-400 block">Transkrip Wawancara:</span>
+                        <p className="text-zinc-200 whitespace-pre-line leading-relaxed">{item.interview_note}</p>
+                      </div>
+                    )}
+
+                    {item.submission_status === "INTERVIEW" && (
+                      <div className="space-y-2">
+                        <textarea
+                          rows={2}
+                          value={notifReply[item.id] || ""}
+                          onChange={(e) => setNotifReply({ ...notifReply, [item.id]: e.target.value })}
+                          placeholder="Tulis balasan wawancara Anda di sini..."
+                          className="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-white outline-none"
+                        />
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] text-zinc-500">Menutup modal ini tidak mengakhiri sesi.</span>
+                          <button
+                            type="button"
+                            disabled={notifBusy === item.id}
+                            onClick={() => onReplySession(item)}
+                            className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs"
+                          >
+                            {notifBusy === item.id ? "Mengirim..." : "Kirim Balasan >>"}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {item.submission_status === "CODE_ISSUED" && item.invite_code && (
+                      <div className="p-3 rounded-lg bg-emerald-950/40 border border-emerald-600/50 flex items-center justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] text-emerald-300 block">Token Kertas Kosong Diterbitkan:</span>
+                          <span className="font-mono text-sm font-bold text-white">{item.invite_code}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNotifOpen(false);
+                            setHubOpen(true);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs"
+                        >
+                          Isi Profil →
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <SubmissionHubModal isOpen={hubOpen} onClose={() => setHubOpen(false)} currentUser={profile ? { id: profile.id, username: profile.username } : null} defaultTab="character" onSuccess={loadData} />
       <CharacterDetailModal character={selectedChar} onClose={() => setSelectedChar(null)} />
